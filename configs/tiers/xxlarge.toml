@@ -1,0 +1,28 @@
+# Tier: XXLarge — maximum capacity (Go 9×9 and beyond)
+#
+# This is a PARTIAL template — it documents the tier-specific knobs only.
+# Game-specific fields (game, max_moves_per_game, dirichlet_alpha, …) are
+# filled in by `selfplay sweep` / `build_tier_config()`.
+# Target games: Go 9×9 (recommended tier), very complex invented games.
+
+[model]
+residual_blocks = 24
+channels = 384
+value_hidden_size = 768
+policy_hidden_size = 768
+
+[mcts]
+simulations = 600
+
+[self_play]
+games_per_iteration = 40
+replay_buffer_size = 150000
+
+[training]
+batch_size = 512
+epochs_per_iteration = 20
+learning_rate = 0.0003
+steps_per_epoch = 256
+
+[evaluation]
+games_per_iteration = 40

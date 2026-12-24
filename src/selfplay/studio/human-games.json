@@ -1,0 +1,60 @@
+{
+  "human_games": [
+    "tictactoe",
+    "connect4",
+    "checkers",
+    "othello",
+    "go9x9"
+  ],
+  "normalization": {
+    "decision_tension": {
+      "reference_run": "human-games-20260813",
+      "source": "output/training_logs/tf_bushnell_xlarge_100_20260813.log",
+      "x_reference_game": "chess",
+      "y_reference_game": "go9x9",
+      "decision_volume": 493.3846879291488,
+      "tension": 2.632769264848485
+    }
+  },
+  "historical": {
+    "source": "output/training_logs/tf_bushnell_latest_20260812.log",
+    "notes": "August 2026 self-play. Each game has 500 evaluations. Training budgets unverified. The original normalization constants are preserved.",
+    "points": [
+      {
+        "game": "tictactoe",
+        "label": "Tic Tac Toe",
+        "games": 500,
+        "decision_volume": 8.719,
+        "tension": 0.0548
+      },
+      {
+        "game": "connect4",
+        "label": "Four in a Row",
+        "games": 500,
+        "decision_volume": 26.33,
+        "tension": 0.4564
+      },
+      {
+        "game": "checkers",
+        "label": "Checkers",
+        "games": 500,
+        "decision_volume": 98.809,
+        "tension": 1.2062
+      },
+      {
+        "game": "othello",
+        "label": "Othello",
+        "games": 500,
+        "decision_volume": 102.005,
+        "tension": 1.5439
+      },
+      {
+        "game": "go9x9",
+        "label": "Go 9×9",
+        "games": 500,
+        "decision_volume": 355.964,
+        "tension": 2.632769264848485
+      }
+    ]
+  }
+}

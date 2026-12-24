@@ -1,0 +1,74 @@
+experiment_name = "connect4-nano"
+seed = 7
+game = "connect4"
+run_notes = [ "Tier sweep: connect4 @ Nano.", "Probe: BF=6.8  GL=21.3  log10SS=17.7", "Replay: ~24 iterations  (4,160 positions), 1.00 passes/iter", "Estimated positions/iteration: ~171  with 65 training steps/iter", "Search workers: 4.",]
+
+[mcts]
+simulations = 64
+c_puct = 1.25
+dirichlet_alpha = 1.4775
+dirichlet_epsilon = 0.25
+root_temperature = 1.0
+temperature_drop_move = 16
+
+[self_play]
+games_per_iteration = 8
+max_moves_per_game = 55
+explore_until_move = 16
+sample_move_cutoff = 16
+workers = 4
+device = "auto"
+replay_buffer_size = 4160
+keep_game_records = true
+record_root_visits = true
+
+[training]
+iterations = 500
+epochs_per_iteration = 1
+batch_size = 64
+learning_rate = 0.002
+weight_decay = 0.0001
+gradient_clip_norm = 1.0
+value_loss_weight = 1.0
+policy_loss_weight = 1.0
+checkpoint_every = 100
+steps_per_epoch = 65
+device = "auto"
+backend = "torch"
+replay_sampling_strategy = "outcome_weighted"
+replay_decisive_sampling_weight = 1.0
+replay_draw_sampling_weight = 0.5
+replay_truncated_sampling_weight = 0.1
+overlap_self_play = true
+transfer_depth_warmup_iterations = 10
+transfer_depth_warmup_start_scale = 0.0001
+
+[evaluation]
+enabled = true
+games_per_iteration = 8
+device = "auto"
+temperature = 0.0
+max_moves_per_game = 55
+random_opening_moves = 3
+reference_bot = "auto"
+reference_bot_interval = 10
+compare_with_random = false
+compare_with_random_interval = 10
+compare_with_bootstrap = false
+compare_with_bootstrap_interval = 20
+compare_with_checkpoint_lags = []
+compare_with_checkpoint_lag_interval = 10
+
+[logging]
+root_dir = "runs/sweeps_500_searchboost_20260324/connect4/nano"
+jsonl_dir = "logs"
+checkpoint_dir = "checkpoints/sweeps_500_searchboost_20260324/connect4/nano"
+tensorboard = true
+flush_every = 1
+
+[model]
+channels = 32
+residual_blocks = 2
+value_hidden_size = 64
+policy_hidden_size = 64
+dropout = 0.0

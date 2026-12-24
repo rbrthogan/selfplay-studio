@@ -1,0 +1,384 @@
+/* A short, chronological contact sheet. Orange marks the inspected point. */
+.highlights {
+  font-variant-numeric: tabular-nums;
+}
+.highlightLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.highlightLegend span:last-child {
+  font: var(--mono);
+  color: var(--red);
+}
+.highlightStrip {
+  position: relative;
+  height: clamp(42px, 8vh, 64px);
+  margin: 6px 6px 16px;
+}
+.highlightStrip::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px dashed #b6b5ad;
+}
+.highlightStrip svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.highlightStrip i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.75px solid var(--ink);
+  background: var(--paper);
+  transform: translate(-50%, -50%);
+}
+.highlightStrip .highlightCursor {
+  width: 12px;
+  height: 12px;
+  border-color: var(--paper);
+  background: var(--signal);
+}
+#info .highlightMove {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: clamp(10px, 3vw, 20px);
+  align-items: center;
+  text-align: left;
+  justify-content: start;
+  width: 100%;
+  padding: 13px 4px;
+  white-space: normal;
+  border: 0;
+  border-top: 1px solid var(--fine);
+  border-radius: 0;
+}
+#info .highlightMove:has(canvas[hidden]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.highlightMove canvas {
+  width: clamp(52px, 16vw, 80px);
+  height: clamp(50px, 14vw, 68px);
+  object-fit: contain;
+}
+.highlightCopy {
+  display: grid;
+  line-height: 1.35;
+  min-width: 0;
+}
+.highlightMeta {
+  font: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.highlightMove[aria-current] .highlightMeta,
+.highlightMove:is(:hover, :focus-visible) .highlightMeta {
+  color: var(--red);
+}
+.highlightCopy strong {
+  margin: 4px 0 1px;
+  font: 700 clamp(16px, 4vw, 18px) / 1.2 var(--display);
+  letter-spacing: -0.03em;
+}
+.highlightCopy strong:not(.highlightMeta + strong) {
+  margin-top: 9px;
+}
+.highlightDetail,
+.highlightHelp {
+  font-size: 12.5px;
+  font-weight: 460;
+  color: var(--muted);
+}
+.highlightBar {
+  display: flex;
+  height: 4px;
+  margin-top: 6px;
+  background: var(--desk);
+}
+.highlightBar i {
+  background: var(--ink);
+}
+.highlightBar i + i {
+  background: #85867c;
+}
+.highlightBar i.played {
+  background: var(--signal);
+}
+.highlightHelp {
+  padding-top: 12px;
+  border-top: 1px solid var(--fine);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .highlightMove:is(:hover, :focus-visible) svg {
+    transform: translateX(3px);
+    color: var(--red);
+  }
+  .highlightMove:is(:hover, :focus-visible) canvas {
+    transform: translateY(-2px);
+  }
+  .highlightMove canvas,
+  .highlightMove svg {
+    transition: transform 0.24s var(--ease);
+  }
+}
+@media (max-width: 400px) {
+  #info .highlightMove {
+    gap: 10px;
+    padding-inline: 0;
+  }
+  .highlightMove svg {
+    width: 13px;
+  }
+  .highlightMeta {
+    font-size: 11px;
+  }
+  .highlightLegend span:last-child {
+    font-size: 11px;
+  }
+}
+
+.playbar {
+  container-type: inline-size;
+}
+#highlights {
+  justify-self: start;
+  margin-left: -6px;
+  padding: 4px 5px;
+  gap: 15px;
+  min-height: 38px;
+  font-size: 12px;
+}
+#highlights .highlightLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 13px;
+  border-left: 1px solid #98988370;
+}
+#highlights svg {
+  width: 16px;
+  height: 16px;
+}
+#highlights:hover svg {
+  color: var(--red);
+}
+@container (max-width:735px) {
+  #highlights .highlightLabel span {
+    display: none;
+  }
+  #highlights .highlightLabel {
+    border: 0;
+    padding-left: 0;
+  }
+  #highlights {
+    gap: 7px;
+  }
+}
+@container (max-width:515px) {
+  #highlights #cursor span:first-child {
+    display: none;
+  }
+}
+@container (max-width:415px) {
+  #highlights {
+    display: grid;
+    gap: 0;
+    justify-items: start;
+    padding-block: 0;
+    line-height: 1;
+  }
+  #highlights #cursor b {
+    font-size: 15px;
+  }
+  #highlights .highlightLabel span {
+    display: block;
+    font-size: 10px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: #69695999;
+  }
+  #highlights .highlightLabel svg {
+    display: none;
+  }
+}
+@container (max-width:329px) {
+  #highlights #cursor {
+    gap: 2px;
+    font-size: 10px;
+  }
+  #highlights {
+    padding-inline: 1px;
+    margin-left: 0;
+  }
+  #highlights .highlightLabel span {
+    font-size: 9px;
+  }
+}
+
+.playTools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: end;
+  min-width: 0;
+}
+.playTools #sound {
+  background: transparent;
+  color: var(--muted);
+  min-height: 36px;
+  width: 36px;
+  flex: none;
+}
+.playTools #sound:is(:hover, :focus-visible) {
+  background: #33332110;
+  color: var(--ink);
+}
+#sound svg {
+  width: 18px;
+  height: 18px;
+}
+#sound[aria-pressed="true"] {
+  color: var(--ink);
+}
+#sound[aria-pressed="true"] .mute,
+#sound[aria-pressed="false"] .loud {
+  display: none;
+}
+#sound[aria-pressed="true"] .loud {
+  stroke: var(--red);
+}
+#tempoNote {
+  font: var(--mono);
+  font-size: 11.5px;
+  color: var(--red);
+  white-space: nowrap;
+}
+@container (max-width:735px) {
+  #tempoNote {
+    display: none;
+  }
+}
+@container (max-width:515px) {
+  .playTools {
+    gap: 0;
+  }
+  .playTools #sound {
+    width: 30px;
+  }
+  .playTools .speed select {
+    font-size: 12px;
+    padding-inline: 4px 15px;
+  }
+  .playTools .speed svg {
+    right: 0;
+  }
+}
+@container (max-width:432px) {
+  .playTools {
+    flex-direction: column;
+    align-items: center;
+    width: 48px;
+    /* keep both controls in the right margin next to the transport */
+  }
+  .playTools .speed select,
+  .playTools #sound {
+    width: 48px;
+    height: 27px;
+    min-height: 27px;
+  }
+  .playTools .speed select {
+    font-size: 11px;
+    padding-inline: 3px 14px;
+  }
+  .playTools #sound svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+@media (max-width: 680px) and (max-height: 520px) {
+  .focus .playTools {
+    flex-direction: row;
+    width: auto;
+  }
+}
+
+/* The cursor stays on the board as it was before this decision. */
+#viewer[data-considering] #moveText .action {
+  color: var(--red);
+  font-weight: 650;
+}
+#viewer[data-considering] #next {
+  border-color: var(--red);
+  color: var(--red);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #viewer[data-considering] .visitBadge::before {
+    animation: readVisit 250ms ease-out;
+  }
+  @keyframes readVisit {
+    from {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+
+/* Replay an individual decision. Keep the same focus target at both positions. */
+#moveText {
+  justify-content:flex-start;
+  max-width:100%;
+  min-height:30px;
+  padding:0;
+  border:none;
+  background:none;
+  font-size:inherit;
+  text-align:left;
+}
+#moveText:disabled {color:inherit;opacity:1;cursor:default;}
+#moveText .action { overflow-wrap:anywhere; }
+#moveText .winner { flex-shrink:0; }
+#moveText svg { flex:none; width:15px; height:15px; margin-left:-3px; color:var(--muted); }
+#moveText:not(:disabled) .action {
+  text-decoration: underline dotted;
+  text-decoration-color: #8e8d80;
+  text-underline-offset:4px;
+}
+#moveText:is(:focus-visible,:hover):not(:disabled) svg,
+#moveText:is(:focus-visible,:hover):not(:disabled) .action { color:var(--red); }
+@media (max-width:385px) {
+  #moveText svg { width:13px; height:13px; }
+  #moveText .winner {margin-left:0;}
+}
+
+
+/* Connect the outcome to the exact decision before the winning move. */
+#info .checkDefense {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  white-space: normal;
+  background: var(--desk);
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+#info .checkDefense svg:first-child { color: var(--red); }
+#info .checkDefense strong { margin-top: 0; }
+#info .checkDefense:hover { border-color: var(--muted); }

@@ -1,0 +1,28 @@
+# Tier: Medium — moderate complexity (Continuum, Checkers/Othello scale)
+#
+# This is a PARTIAL template — it documents the tier-specific knobs only.
+# Game-specific fields (game, max_moves_per_game, dirichlet_alpha, …) are
+# filled in by `selfplay sweep` / `build_tier_config()`.
+# Target games: Checkers, Othello 8×8, Hex 7×7, Nine Men's Morris.
+
+[model]
+residual_blocks = 8
+channels = 128
+value_hidden_size = 256
+policy_hidden_size = 256
+
+[mcts]
+simulations = 200
+
+[self_play]
+games_per_iteration = 24
+replay_buffer_size = 50000
+
+[training]
+batch_size = 256
+epochs_per_iteration = 12
+learning_rate = 0.001
+steps_per_epoch = 128
+
+[evaluation]
+games_per_iteration = 24

@@ -1,0 +1,301 @@
+name: Test and package
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} · CPU
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      MPLBACKEND: Agg
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          python-version: ${{ matrix.python }}
+      - name: Build wheel and install with locked CPU dependencies
+        run: |
+          uv export --locked --extra dev --no-emit-project --no-hashes \
+            --output-file "$RUNNER_TEMP/constraints.txt" > /dev/null
+          SELFPLAY_NO_NATIVE=1 uv build --wheel
+          uv venv --python "${{ matrix.python }}"
+          uv pip install --python .venv/bin/python --torch-backend=cpu \
+            --constraints "$RUNNER_TEMP/constraints.txt" dist/*.whl pytest
+      - name: Run tests
+        run: .venv/bin/python -m pytest -q
+      - name: Test the installed CLI outside the checkout
+        run: |
+          cmd="$PWD/.venv/bin/selfplay"
+          cd "$RUNNER_TEMP"
+          "$cmd" example > design.md
+          "$cmd" design design.md --device cpu > summary.json
+          python3 -c 'import json; assert json.load(open("summary.json"))["games"] == 32'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.python == '3.12'
+        with:
+          node-version: "24"
+      - name: Drop a design into the installed Studio and check the CPU report
+        if: matrix.python == '3.12'
+        working-directory: apps/studio-renderer
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+          SELFPLAY_PYTHON="$GITHUB_WORKSPACE/.venv/bin/python" npm test
+      - name: Verify native search and reference scoring against Python
+        run: |
+          uv pip install --python .venv/bin/python --reinstall --no-deps -e .
+          .venv/bin/python -c 'from selfplay.search import _puct; from selfplay.evaluation import _connect4'
+          .venv/bin/python -m pytest -q tests/test_puct.py tests/test_search_batch.py tests/test_reference_cpu.py \
+            tests/test_branch_softmax.py tests/test_designed_rules.py
+      - name: Build launcher and clean source archives
+        if: matrix.python == '3.12'
+        run: |
+          .venv/bin/python tools/bundle_studio_release.py dist/*.whl
+          .venv/bin/python tools/export_github.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.python == '3.12'
+        with:
+          name: selfplay-studio
+          path: |
+            dist/*.whl
+            dist/*.zip
+            dist/github/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  browser:
+    name: Browser bundles
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Check Markdown revisions in Studio
+        run: node --test tests/studio-*.test.mjs
+      - name: Rebuild Studio and the classic dashboard dependencies
+        working-directory: apps/studio-renderer
+        run: |
+          npm ci
+          npm run build
+          git diff --exit-code -- ../../src/selfplay/dashboard/static/
+      - name: Build the standalone arcade
+        working-directory: apps/playground-web
+        run: |
+          npm ci
+          npm run build
+
+  apple:
+    name: Bundle Apple silicon and portable builds
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "1"
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+      CFLAGS: "-g0 -mmacosx-version-min=13.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          python-version: "3.12"
+      - name: Require matching wheels and all three native modules
+        run: |
+          SELFPLAY_NO_NATIVE=1 uv build --wheel --python 3.12
+          uv build --wheel --python 3.12
+          python3 tools/bundle_studio_release.py dist/*-py3-none-any.whl \
+            --apple-wheel dist/*-cp312-cp312-macosx_13_0_arm64.whl
+      - name: Check packaged imports and open the extracted launcher in help mode
+        run: |
+          uv venv --python 3.12
+          uv export --locked --extra dev --no-emit-project --no-hashes \
+            --output-file "$RUNNER_TEMP/constraints.txt" > /dev/null
+          uv pip install --python .venv/bin/python --constraints "$RUNNER_TEMP/constraints.txt" \
+            dist/*-macosx_13_0_arm64.whl pytest
+          .venv/bin/python -c 'from selfplay.search import _puct, _metal; from selfplay.evaluation import _connect4'
+          .venv/bin/python -m pytest -q -o pythonpath= tests/test_metal_extension.py tests/test_search_metal.py tests/test_github_export.py \
+            tests/test_branch_softmax.py tests/test_designed_rules.py
+          unzip -q dist/*-studio.zip -d "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/Selfplay Studio"
+          shasum -c SHA256SUMS.txt
+          sh "Start Studio.command" --help
+      - name: Check the Mac launcher with its own pinned uv
+        run: |
+          file="$RUNNER_TEMP/uv-0.13.15-py3-none-macosx_11_0_arm64.whl"
+          curl --proto '=https' --fail --silent --show-error --output "$file" \
+            'https://files.pythonhosted.org/packages/11/e6/4aa347863e6dfd61e834e529ea8b0d16e357cc798ced8af406cc13cb1f35/uv-0.13.15-py3-none-macosx_11_0_arm64.whl'
+          .venv/bin/python tools/bundle_studio_release.py dist/*-py3-none-any.whl \
+            --apple-wheel dist/*-cp312-cp312-macosx_13_0_arm64.whl --uv-wheel "$file"
+          unzip -q dist/*-with-uv-studio.zip -d "$RUNNER_TEMP/bundled"
+          cd "$RUNNER_TEMP/bundled/Selfplay Studio"
+          shasum -c SHA256SUMS.txt
+          test -x runtime/uv
+          PATH=/usr/bin:/bin sh "Start Studio.command" --help
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: selfplay-studio-apple
+          path: |
+            dist/*.whl
+            dist/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  native:
+    name: CPython 3.12 · ${{ matrix.platform }}
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: linux_x86_64
+            runtime: https://files.pythonhosted.org/packages/3c/02/3b4eb5ec9e7fa1dc7d195a09e46dbc828ba671f728d7fe257ae6ec77c7b5/uv-0.13.15-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+            python: .venv/bin/python
+          - os: ubuntu-24.04-arm
+            platform: linux_aarch64
+            runtime: https://files.pythonhosted.org/packages/1f/c5/10ce0dbd6da22cd6863ecdb9447377e14309719fd802fd7a9b042278ff46/uv-0.13.15-py3-none-manylinux_2_28_aarch64.whl
+            python: .venv/bin/python
+          - os: windows-2022
+            platform: win_amd64
+            runtime: https://files.pythonhosted.org/packages/c6/3b/0c1e2fe29bb0d87f6ba80b278c70f1d6b773646b548c56e8c99c5e48ac4c/uv-0.13.15-py3-none-win_amd64.whl
+            python: .venv/Scripts/python.exe
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          python-version: "3.12"
+      - name: Build and test the installed native wheel on CPU
+        shell: bash
+        run: |
+          py="${{ matrix.python }}"
+          uv build --wheel --python 3.12
+          uv venv --python 3.12
+          uv export --locked --extra dev --no-emit-project --no-hashes \
+            --output-file constraints.txt > /dev/null
+          uv pip install --python "$py" --torch-backend=cpu --constraints constraints.txt \
+            dist/*-cp312-cp312-${{ matrix.platform }}.whl pytest
+          "$py" -I - <<'PY'
+          from importlib.metadata import version
+          from selfplay import __version__
+          from selfplay.search import _puct
+          from selfplay.evaluation import _connect4
+          assert version("selfplay") == __version__
+          print(_puct.__file__, _connect4.__file__)
+          PY
+          "$py" -m pytest -q -o pythonpath= tests/test_puct.py tests/test_search_batch.py \
+            tests/test_branch_softmax.py tests/test_designed_rules.py \
+            tests/test_reference_cpu.py tests/test_github_export.py::test_distribution_and_runtime_versions_match \
+            tests/test_github_export.py::test_explorer_launcher_checks_extraction_before_setup
+      - name: Verify the native ZIP with a real launcher
+        shell: bash
+        run: |
+          py="${{ matrix.python }}"
+          "$py" tools/bundle_studio_release.py dist/*-cp312-cp312-${{ matrix.platform }}.whl \
+            --target "${{ matrix.platform }}"
+          "$py" -m zipfile -e dist/*-studio.zip "$RUNNER_TEMP"
+          url="${{ matrix.runtime }}"
+          file="$RUNNER_TEMP/${url##*/}"
+          curl --proto '=https' --fail --silent --show-error --output "$file" "$url"
+          "$py" tools/bundle_studio_release.py dist/*-cp312-cp312-${{ matrix.platform }}.whl \
+            --target "${{ matrix.platform }}" --uv-wheel "$file"
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            unzip -q dist/*-with-uv-studio.zip -d "$RUNNER_TEMP/bundled"
+          else
+            "$py" -m zipfile -e dist/*-with-uv-studio.zip "$RUNNER_TEMP/bundled"
+          fi
+      - name: Check Linux launcher
+        if: runner.os == 'Linux'
+        run: |
+          cd "$RUNNER_TEMP/Selfplay Studio"
+          sha256sum --check SHA256SUMS.txt
+          UV_TORCH_BACKEND=cpu sh "Start Studio.command" --help
+          cd "$RUNNER_TEMP/bundled/Selfplay Studio"
+          sha256sum --check SHA256SUMS.txt
+          test -x runtime/uv
+          UV_TORCH_BACKEND=cpu sh "Start Studio.command" --help
+      - name: Check Windows launcher
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:UV_TORCH_BACKEND = 'cpu'
+          foreach ($folder in @('Selfplay Studio', 'bundled\Selfplay Studio')) {
+            Set-Location (Join-Path $env:RUNNER_TEMP $folder)
+            foreach ($line in Get-Content -LiteralPath 'SHA256SUMS.txt') {
+              $digest, $name = $line -split '  ', 2
+              if ((Get-FileHash -LiteralPath $name).Hash -ne $digest) { throw "Check failed for $name" }
+            }
+            & '.\Start Studio.cmd' --help
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Require strict GPU checks to reject CPU builds
+        shell: bash
+        env:
+          UV_TORCH_BACKEND: cpu
+          NO_COLOR: "1"
+          COLUMNS: "220"
+        run: |
+          "${{ matrix.python }}" -I - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+
+          if os.name == "nt":
+              launcher = [os.environ["COMSPEC"], "/d", "/c", "call", "Start Studio.cmd"]
+          else:
+              launcher = ["sh", "Start Studio.command"]
+          temp = Path(os.environ["RUNNER_TEMP"])
+          for base in (temp, temp / "bundled"):
+              result = subprocess.run(
+                  [*launcher, "--check-gpu"], cwd=base / "Selfplay Studio", timeout=120,
+                  stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
+              )
+              if (result.returncode == 0 or "No GPU visible to PyTorch" not in result.stderr
+                      or "This build lacks CUDA" not in result.stderr):
+                  raise SystemExit(f"{base} expected a CPU-only rejection: {result!r}")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: selfplay-cp312-${{ matrix.platform }}
+          path: |
+            dist/*-cp312-cp312-${{ matrix.platform }}.whl
+            dist/*-${{ matrix.platform }}-studio.zip
+            dist/*-${{ matrix.platform }}-native-with-uv-studio.zip
+          if-no-files-found: error
+          retention-days: 7

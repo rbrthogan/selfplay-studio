@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChatGPT connected · Selfplay Studio</title>
+  <link rel="icon" href="/static/studio.svg">
+  <link rel="stylesheet" href="/static/studio.css">
+  <script defer src="/static/studio-connected.js"></script>
+</head>
+<body class="connection">
+  <main>
+    <a class="brand" href="/"><img src="/static/studio.svg" alt="" width="34"><b>Selfplay</b><span>Studio</span></a>
+    <h1>ChatGPT connected</h1>
+    <p>Return to the original tab to finish setting up your run.</p>
+    <a class="button primary" href="/">Open Studio</a>
+    <dialog aria-labelledby="welcome">
+      <div class="dialogHead"><h2 id="welcome">You’re using your ChatGPT plan</h2></div>
+      <div class="dialogBody">
+        <p>Designs you authorize will use your ChatGPT plan or credits for implementation. You can manage usage in ChatGPT settings.</p>
+        <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Manage usage ↗</a>
+        <form method="dialog"><button class="primary">Got it</button></form>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>

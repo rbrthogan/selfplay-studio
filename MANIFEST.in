@@ -1,0 +1,3 @@
+include src/selfplay/search/_puct.c
+include src/selfplay/search/_metal.m
+include src/selfplay/evaluation/_connect4.c

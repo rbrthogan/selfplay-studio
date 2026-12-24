@@ -1,0 +1,18 @@
+{
+  "name": "selfplay-studio-renderer",
+  "private": true,
+  "type": "module",
+  "description": "Rebuild the offline Studio renderer and classic dashboard charts.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test studio.test.mjs"
+  },
+  "dependencies": {
+    "apexcharts": "4.7.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.59.1"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "source": "docs/research_log.md#2026-03-30",
+  "minutes": 120.0,
+  "games": 128,
+  "normalized_auc": 0.31732671921332467,
+  "final_expected_score": 0.4140625,
+  "checkpoints": 20,
+  "points": [
+    {
+      "wall_elapsed_minutes": 0.0,
+      "reference_score": 0.0625,
+      "stage_tier": "Small",
+      "iteration": 0,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 4.998415033333333,
+      "reference_score": 0.046875,
+      "stage_tier": "Small",
+      "iteration": 171,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 9.984713316666667,
+      "reference_score": 0.140625,
+      "stage_tier": "Small",
+      "iteration": 335,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 14.989350349999999,
+      "reference_score": 0.328125,
+      "stage_tier": "Small",
+      "iteration": 504,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 19.971178433333332,
+      "reference_score": 0.359375,
+      "stage_tier": "Small",
+      "iteration": 673,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 27.817913116666666,
+      "reference_score": 0.28125,
+      "stage_tier": "Small",
+      "iteration": 840,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 32.78972198333334,
+      "reference_score": 0.25,
+      "stage_tier": "Small",
+      "iteration": 1001,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 40.5672668,
+      "reference_score": 0.375,
+      "stage_tier": "Medium",
+      "iteration": 30,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 45.57470623333333,
+      "reference_score": 0.359375,
+      "stage_tier": "Medium",
+      "iteration": 61,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 50.47329978333333,
+      "reference_score": 0.265625,
+      "stage_tier": "Medium",
+      "iteration": 83,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 55.56794118333333,
+      "reference_score": 0.21875,
+      "stage_tier": "Medium",
+      "iteration": 113,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 67.4107793,
+      "reference_score": 0.359375,
+      "stage_tier": "Medium",
+      "iteration": 137,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 72.39057598333333,
+      "reference_score": 0.375,
+      "stage_tier": "Medium",
+      "iteration": 167,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 84.19955528333334,
+      "reference_score": 0.453125,
+      "stage_tier": "Medium",
+      "iteration": 193,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 89.16537331666666,
+      "reference_score": 0.609375,
+      "stage_tier": "Medium",
+      "iteration": 221,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 100.28116466666665,
+      "reference_score": 0.34375,
+      "stage_tier": "Large",
+      "iteration": 1,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 106.48463756666666,
+      "reference_score": 0.296875,
+      "stage_tier": "Large",
+      "iteration": 8,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 111.50928065000001,
+      "reference_score": 0.34375,
+      "stage_tier": "Large",
+      "iteration": 14,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 116.32250383333334,
+      "reference_score": 0.21875,
+      "stage_tier": "Large",
+      "iteration": 23,
+      "games": 32
+    },
+    {
+      "wall_elapsed_minutes": 119.36019005,
+      "reference_score": 0.4140625,
+      "stage_tier": "Large",
+      "iteration": 24,
+      "games": 128
+    }
+  ],
+  "final_match": {
+    "wins": 49,
+    "draws": 8,
+    "losses": 71,
+    "games": 128,
+    "standard_error": 0.042276717414953806
+  }
+}

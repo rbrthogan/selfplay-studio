@@ -1,0 +1,83 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.910
+[Four notes. Counters click.]
+Can a game playtest itself?
+
+00:00:04.000 --> 00:00:06.530
+Drop in a Markdown design.
+
+00:00:06.560 --> 00:00:08.710 line:3%
+Four in a Row. Start training.
+
+00:00:08.750 --> 00:00:11.960
+On your GPU,
+one model plays both sides.
+
+00:00:12.000 --> 00:00:15.800 line:37% position:28% size:54%
+When progress stalls,
+the learner auto-scales.
+
+00:00:16.160 --> 00:00:19.960 line:83% position:50% size:40%
+Small, Medium, Large, XL.
+Training loss falls at each stage.
+
+00:00:20.000 --> 00:00:23.960 line:83% position:22% size:41%
+The model tries each move.
+A ring shows its choice.
+
+00:00:24.000 --> 00:00:27.970
+Choices and tension.
+Four in a Row’s Bushnell index is 0.082.
+
+00:00:28.000 --> 00:00:30.950
+Now test your design.
+Drop in orrery.md.
+
+00:00:31.000 --> 00:00:33.150
+Connect to ChatGPT.
+
+00:00:33.170 --> 00:00:35.980
+Approve the build.
+
+00:00:36.000 --> 00:00:39.980
+[Three rings click into place.]
+Orrery has twelve spokes.
+
+00:00:40.000 --> 00:00:43.970 line:2% position:46% size:54%
+Place a stone. Its ring turns
+one hour clockwise.
+
+00:00:44.000 --> 00:00:47.980 line:80% position:23% size:42%
+Three stones in a line.
+One spoke wins.
+
+00:00:48.000 --> 00:00:51.960
+[Quick ticks] Put it to the test.
+500 self-play games.
+
+00:00:52.000 --> 00:00:54.490
+Player 1 won all 500 games.
+Too one-sided.
+
+00:00:54.500 --> 00:00:57.960
+Player 2 won 0 of 500.
+Bushnell index 0.004.
+
+00:00:58.000 --> 00:01:01.960
+[Two taps] Change one rule.
+Now you need two spokes at once.
+
+00:01:02.000 --> 00:01:05.960
+Train again. Test 500 more games.
+
+00:01:06.000 --> 00:01:08.470
+Player 1 won 54% of games.
+
+00:01:08.500 --> 00:01:11.930
+[Chime] The Bushnell index
+rose to 0.206.
+
+00:01:12.000 --> 00:01:15.990
+Selfplay Studio. Change one rule.
+See what happens. [Music fades]

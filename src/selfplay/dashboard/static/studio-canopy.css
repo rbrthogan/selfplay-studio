@@ -1,0 +1,218 @@
+/* The canvas includes both reserves. A transparent grid keeps every tap
+   target aligned at any zoom, even while the top piece is in flight. */
+#tryRules[data-game="canopy"] {
+  --p1: #ce451b;
+  --p2: #2168a0;
+  width: min(94vw, 876px);
+}
+#tryRules[data-game="canopy"] #tryBoard {
+  padding: clamp(12px, 2.2vw, 30px);
+  background: radial-gradient(ellipse at 42% 28%, #fcf4da, #e5dfc9 80%);
+}
+#tryRules[data-game="canopy"] #tryMoveStatus::before {
+  box-shadow: inset 0 0 0 2px var(--turn), inset 0 0 0 4px #f7eaca;
+}
+#tryRules[data-game="canopy"] #tryGuide {
+  color: #41483e;
+  max-height: none;
+  line-height: 1.55;
+}
+#tryRules[data-game="canopy"] #tryTitle {
+  font-size: clamp(35px, 3.8vw, 52px);
+  color: #183e35;
+}
+#tryRules[data-game="canopy"] #tryReturn.primary { background: #204e43; }
+.canopyKey {
+  width: 100%;
+  font-size: 13px;
+  margin-top: 21px;
+  padding-top: 17px;
+  border-top: 1px solid var(--fine);
+}
+.canopyKey summary { color: #204e43; font-weight: 650; cursor: pointer; }
+.canopyKey span { display: inline-flex; align-items: center; gap: 5px; margin: 8px 10px 0 0; }
+.canopyKey b {
+  font: var(--mono);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fffaf0;
+}
+.canopyKey p { color: #53594c; margin-top: 7px; }
+#tryRules:has(#tryOptions:not([hidden]), #tryScan[aria-expanded="true"]) .canopyKey { display: none; }
+#board.canopy {
+  width: min(96cqw, 67cqh);
+  overflow: visible;
+}
+.canopyClassic {
+  --p1: #ce451b;
+  --p2: #2168a0;
+  --turn: var(--p1);
+  --display: sans-serif;
+  margin: 0 auto;
+  width: min(100%, 53vh);
+}
+.canopyClassic[data-player="1"] { --turn: var(--p2); }
+.canopyClassic .visuallyHidden { position: absolute; clip-path: inset(50%); }
+.canopyTable {
+  width: 100%;
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  aspect-ratio: 1000 / 1440;
+  font-family: Onest, sans-serif;
+  user-select: none;
+}
+#tryBoard .canopyTable { width: min(100%, max(292px, 57dvh)); }
+.canopyTable > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.canopyGrid::before {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  border-radius: 9%;
+  box-shadow: 0 1.5cqw 2cqw #37230b38;
+}
+.canopyShelf {
+  --flock: var(--p1);
+  display: grid;
+  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  height: 22cqw;
+}
+.canopyShelf[data-flock="1"] { --flock: var(--p2); }
+.canopyName {
+  display: grid;
+  font: 730 4.7cqw/1.1 var(--display);
+  letter-spacing: -0.035em;
+  color: color-mix(in srgb, var(--flock) 78%, #282015);
+  padding-left: 2cqw;
+}
+.canopyName small {
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+  font: 600 3cqw/1.4 Plex, monospace;
+  letter-spacing: .04em;
+}
+.canopyShelf.active small::after {
+  content: "";
+  background: var(--flock);
+  border-radius: 50%;
+  width: 1.8cqw;
+  height: 1.8cqw;
+}
+.canopyShelf .canopyReserve {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .8cqw;
+  padding: 0;
+  margin: 0 .45cqw;
+  border-radius: 3cqw;
+  min-height: 0;
+  border: 0;
+  height: 17cqw;
+  font: 680 3.9cqw/1 Onest, sans-serif;
+  color: #342d21;
+  letter-spacing: -.05em;
+}
+.canopyShelf button.canopyReserve {
+  background: #fffdf18f;
+  box-shadow: inset 0 0 0 1px #bbae9159, 0 2px 0 #bbae9170;
+}
+.canopyReserve canvas {
+  width: 14.5cqw;
+  height: 14.5cqw;
+  filter: drop-shadow(0 .55cqw .22cqw #3f291a40);
+}
+.canopyQty small {
+  display: block;
+  font: 600 3.2cqw/1.35 Plex, monospace;
+  color: #675a42;
+  text-align: center;
+}
+.canopyReserve.spent { opacity: .42; }
+.canopyShelf button.canopyReserve[aria-pressed="true"] {
+  background: #fff9db;
+  box-shadow: inset 0 0 0 .65cqw var(--flock), 0 2px 0 #bbae9180;
+}
+.canopyGrid {
+  position: relative;
+  width: 100%;
+  height: 100cqw;
+  padding: 6.8%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+.canopyGrid .canopyNest {
+  position: relative;
+  z-index: 1;
+  border: none;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: default;
+  min-height: 0;
+  touch-action: manipulation;
+}
+.canopyGrid button.canopyNest:enabled { cursor: pointer; }
+.canopyGrid .canopyNest:is(.land,.chosen,:focus-visible)::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 .85cqw #ffec98;
+}
+.canopyGrid .canopyNest.land::after {
+  content: "";
+  position: absolute;
+  width: 4cqw;
+  height: 4cqw;
+  border-radius: 50%;
+  background: #ffeda3;
+  box-shadow: 0 0 0 .65cqw #154234;
+  left: 76%;
+  top: 9%;
+}
+.canopyGrid .canopyNest.land.vacant::after { top: 43%; left: 43%; }
+.canopyGrid .canopyNest.chosen::before {
+  box-shadow: inset 0 0 0 1cqw var(--turn), 0 0 0 .45cqw #fff4d8;
+}
+.canopyTable button:focus-visible { outline: 3px solid #a4350c; outline-offset: 1px; }
+.canopyGrid button.canopyNest:focus-visible { outline-color: #fff6cf; }
+@media (hover: hover) {
+  .canopyGrid button.canopyNest:enabled:hover {
+    box-shadow: inset 0 0 0 .65cqw #fff6cf;
+    background: #fff1ae21;
+  }
+  .canopyShelf button.canopyReserve:hover { background: #fffcdf; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .canopyShelf button canvas { transition: transform 165ms cubic-bezier(.22, 1, .36, 1); }
+  .canopyShelf button:is([aria-pressed="true"],:hover,:focus-visible) canvas {
+    transform: translateY(-1.3cqw) rotate(-5deg);
+  }
+  .canopyGrid .land::after { animation: canopyLight .17s ease-out; }
+  @keyframes canopyLight { from { opacity: 0; transform: scale(.4); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canopyTable button { transition: none; }
+}
+@media (max-width: 680px) {
+  .canopyKey { border: none; padding: 0; margin: 0; }
+  #tryRules[data-game="canopy"] { width: min(96vw, 440px); max-height: 98dvh; }
+  #tryRules[data-game="canopy"] #tryTitle { font-size: 27px; }
+  #tryRules[data-game="canopy"] #tryGuide { line-height: 1.35; }
+  #tryRules[data-game="canopy"] #tryBoard { padding: 2px 12px; }
+  #tryBoard .canopyTable { width: min(100%, max(248px, calc((96dvh - 333px) / 1.44))); }
+  #tryRules[data-game="canopy"] .tryActions { padding-block: 9px; gap: 7px; }
+  #tryRules[data-game="canopy"] .tryActions:has(#tryScan:not([hidden]) + #tryModel[hidden]):not(:has(#tryRevise)) :is(#tryScan, .tryFoot) {
+    grid-column: auto;
+  }
+}

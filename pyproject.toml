@@ -1,0 +1,92 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "selfplay"
+version = "0.2.0"
+description = "Selfplay Studio turns a Markdown game design into local GPU self-play, replays and Bushnell metrics."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Codex" }]
+dependencies = [
+  "numpy>=1.26,<3",
+  "torch>=2.4,<3",
+  "typer>=0.12,<1",
+  "rich>=13.7,<14",
+  "tensorboard>=2.17,<3",
+  "toml>=0.10,<1",
+  "fastapi>=0.115,<1",
+  "pydantic>=2.7,<3",
+  "uvicorn>=0.34,<1",
+  "matplotlib>=3.10.8",
+  "chess>=1.11,<2",
+  "quickjs-ng>=0.12,<1",
+  "httpx>=0.27,<1",
+  "PyJWT[crypto]>=2.10.1,<3",
+  "filelock>=3.15,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+  "psutil>=5.9,<8",
+  "pytest>=7.4,<9",
+  "ruff>=0.6,<1",
+]
+lightning = [
+  "pytorch-lightning>=2.0,<3",
+]
+
+[project.scripts]
+selfplay = "selfplay.cli.main:app"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+# Keep this aligned with tools/export_github.py. Local designs and settings stay private.
+"selfplay.studio" = [
+  "go9x9-preview.json", "human-games.json", "classic-games.json", "strength-baseline.json",
+  "examples/cairns-offline.md", "examples/chess.md", "examples/relay-offline.md",
+  "examples/canopy.md", "examples/gobblet.md", "examples/cinder-run-offline.md",
+  "examples/four-in-a-row.md", "examples/go9x9.md", "examples/lanterns.md",
+  "examples/lanterns-offline.md", "examples/orrery.md", "examples/orrery-offline.md",
+  "examples/orrery-ii.md", "examples/orrery-ii-offline.md", "examples/rules-review.md",
+]
+"selfplay.dashboard" = [
+  "static/*.html", "static/*.css", "static/*.js", "static/*.svg",
+  "static/*-LICENSE.txt", "static/fonts/*-LICENSE.txt", "static/fonts/*.woff2",
+  "static/replay/*.js", "static/studio-example.json",
+]
+
+# The source launcher builds from this checkout. A pull can change Studio
+# without bumping the package version or touching the build configuration.
+[tool.uv]
+cache-keys = [
+  { file = "pyproject.toml" },
+  { file = "setup.py" },
+  { file = "MANIFEST.in" },
+  { file = "README.md" },
+  { file = "src/selfplay/**/*.py" },
+  { file = "src/selfplay/**/*.c" },
+  { file = "src/selfplay/**/*.m" },
+  { file = "src/selfplay/studio/*.json" },
+  { file = "src/selfplay/studio/examples/*.md" },
+  { file = "src/selfplay/dashboard/static/**/*" },
+  { env = "SELFPLAY_NO_NATIVE" },
+  { env = "SELFPLAY_NO_METAL" },
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF"]

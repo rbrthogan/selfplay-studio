@@ -1,0 +1,28 @@
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.webp binary
+*.ico binary
+*.cmd text eol=crlf
+
+# Treat generated code as vendored in GitHub diffs.
+src/selfplay/dashboard/static/studio-three.js linguist-generated=true -whitespace
+src/selfplay/dashboard/static/studio-example.json linguist-generated=true
+src/selfplay/dashboard/static/apexcharts.min.js linguist-vendored=true
+src/selfplay/dashboard/static/fonts/** linguist-vendored=true
+
+# Keep past local experiments and editor metadata out of git archive.
+.agents export-ignore
+.claude export-ignore
+.selfplay-gcp export-ignore
+.superpowers export-ignore
+.impeccable.md export-ignore
+skills-lock.json export-ignore
+output export-ignore
+apps/output export-ignore
+artifacts export-ignore
+generated_images export-ignore
+docs/superpowers export-ignore
+docs/standalone_play_app_handoff.md export-ignore

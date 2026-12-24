@@ -1,0 +1,27 @@
+# Tier: Micro — simple games just above trivial (tic-tac-toe sits here)
+#
+# This is a PARTIAL template — it documents the tier-specific knobs only.
+# Game-specific fields (game, max_moves_per_game, dirichlet_alpha, …) are
+# filled in by `selfplay sweep` / `build_tier_config()`.
+
+[model]
+residual_blocks = 3
+channels = 48
+value_hidden_size = 96
+policy_hidden_size = 96
+
+[mcts]
+simulations = 48
+
+[self_play]
+games_per_iteration = 12
+replay_buffer_size = 18000
+
+[training]
+batch_size = 96
+epochs_per_iteration = 6
+learning_rate = 0.002
+steps_per_epoch = 48
+
+[evaluation]
+games_per_iteration = 12

@@ -1,0 +1,28 @@
+# Tier: XLarge — serious games (Go 9×9 / strong Checkers scale)
+#
+# This is a PARTIAL template — it documents the tier-specific knobs only.
+# Game-specific fields (game, max_moves_per_game, dirichlet_alpha, …) are
+# filled in by `selfplay sweep` / `build_tier_config()`.
+# Target games: Go 9×9, large Hex, complex invented games.
+
+[model]
+residual_blocks = 16
+channels = 256
+value_hidden_size = 512
+policy_hidden_size = 512
+
+[mcts]
+simulations = 400
+
+[self_play]
+games_per_iteration = 32
+replay_buffer_size = 100000
+
+[training]
+batch_size = 512
+epochs_per_iteration = 16
+learning_rate = 0.0005
+steps_per_epoch = 256
+
+[evaluation]
+games_per_iteration = 32

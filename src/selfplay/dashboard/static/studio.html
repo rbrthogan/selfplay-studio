@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e8e7df" />
+    <title>Selfplay Studio</title>
+    <link rel="icon" href="/static/studio.svg" />
+    <link rel="preload" href="/static/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/studio.css" />
+    <link rel="stylesheet" href="/static/studio-report.css" />
+    <link rel="stylesheet" href="/static/studio-delight.css" />
+    <link rel="stylesheet" href="/static/studio-search.css" />
+    <link rel="stylesheet" href="/static/studio-highlights.css" />
+    <link rel="stylesheet" href="/static/studio-lesson.css" />
+    <link rel="stylesheet" href="/static/studio-growth.css" />
+    <link rel="stylesheet" href="/static/studio-builder.css" />
+    <link rel="stylesheet" href="/static/studio-try.css" />
+    <link rel="stylesheet" href="/static/studio-canopy.css" />
+    <link rel="stylesheet" href="/static/studio-gobblet.css" />
+    <link rel="stylesheet" href="/static/studio-rule-replay.css" />
+    <script type="module" src="/static/studio-start.js"></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-find" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.8" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <path d="M4 7h8m4 0h4M4 17h3m4 0h9" />
+        <circle cx="14" cy="7" r="2" />
+        <circle cx="9" cy="17" r="2" />
+      </symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.6 9a2.5 2.5 0 1 1 4.1 2c-1.6 1.1-1.7 1.7-1.7 2.4m0 3v.1" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="i-branch" viewBox="0 0 24 24">
+        <path d="M7 21V4m-4 4 4-4 4 4M7 17c0-7 11-2 11-13m-4 4 4-4 4 4" />
+      </symbol>
+      <symbol id="i-retest" viewBox="0 0 24 24">
+        <path d="M4 10a8.3 8.3 0 1 1 1.65 7M4 4v6h6" />
+        <path d="M12 9v4l3 2" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+      <symbol id="i-export" viewBox="0 0 24 24">
+        <path d="M12 3v11m-4-4 4 4 4-4M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+      </symbol>
+      <symbol id="i-file" viewBox="0 0 24 24">
+        <path d="M13 3H6q-1 0-1 1v16q0 1 1 1h12q1 0 1-1V9ZM13 3v6h6M9 13h6m-6 4h4" />
+      </symbol>
+      <symbol id="i-write" viewBox="0 0 24 24">
+        <path d="m14 6 4 4M5 15 16 4q1-1 2 0l2 2q1 1 0 2L9 19l-5 1Z" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" /></symbol>
+      <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path stroke="none" fill="currentColor" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1Z" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14" /></symbol>
+      <symbol id="i-first" viewBox="0 0 24 24"><path d="M5 5v14m14-14-10 7 10 7Z" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="i-last" viewBox="0 0 24 24"><path d="M19 5v14M5 5l10 7-10 7Z" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" /></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-9 16-9 16 0" />
+      </symbol>
+      <symbol id="i-chip" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="2" />
+        <path d="M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3" />
+        <rect x="9" y="9" width="6" height="6" />
+      </symbol>
+      <symbol id="i-history" viewBox="0 0 24 24">
+        <path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 6M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-archive" viewBox="0 0 24 24">
+        <path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM2 4h20v5H2zm8 9h4" />
+      </symbol>
+      <symbol id="i-top" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <path d="M4 12h16M12 4v16" />
+      </symbol>
+      <symbol id="i-angle" viewBox="0 0 24 24">
+        <path d="m2 10 10-6 10 6-10 6zM2 10v4l10 6 10-6v-4m-10 6v4" />
+      </symbol>
+      <symbol id="i-themes" viewBox="0 0 24 24">
+        <circle cx="9" cy="12" r="7" />
+        <path d="M14 6a6.1 6.1 0 1 1 0 12" fill="currentColor" />
+      </symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 6v6h6M3 12a9 9 0 1 1 3 6" /></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24">
+        <path d="M12 16V4M7 9l5-5 5 5M3 14v4q0 2 2 2h14q2 0 2-2v-4" />
+      </symbol>
+      <symbol id="i-cross" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7" />
+        <path d="M12 2v5m0 10v5M2 12h5m10 0h5" />
+      </symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+      </symbol>
+      <symbol id="i-browse" viewBox="0 0 24 24">
+        <path d="M3 9V6a2 2 0 0 1 2-2h5l3 3h7a1 1 0 0 1 1 1v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18" />
+      </symbol>
+    </svg>
+    <div id="fileStatus" role="status" hidden>
+      <svg aria-hidden="true"><use href="#i-upload" /></svg>
+      <span><strong id="fileName"></strong><small id="fileStage"></small></span>
+      <button id="reviewFile" class="link" hidden>Open draft</button>
+    </div>
+    <div class="notice" role="alert" id="notice" hidden>
+      <span id="noticeText"></span>
+      <button class="icon" aria-label="Dismiss error" id="dismissNotice">
+        <svg><use href="#i-close" /></svg>
+      </button>
+    </div>
+    <div id="loading" role="status">Opening Studio…</div>
+    <div id="experiment" hidden>
+      <header class="masthead">
+        <a class="brand" href="/" aria-label="Selfplay Studio"
+          ><img src="/static/studio.svg" alt="" width="34" /><b>Selfplay</b><span>Studio</span></a
+        >
+        <button class="libraryKey" id="library" aria-haspopup="dialog">
+          <svg><use href="#i-browse" /></svg><span>Runs</span><i id="count"></i
+          ><svg><use href="#i-down" /></svg>
+        </button>
+        <div class="launch">
+          <a id="watchActive" class="button" hidden>
+            <i class="dot live"></i><strong>Watch live</strong><span></span>
+          </a>
+          <button id="browse" class="fileHint" title="Choose one Markdown file">
+            <svg><use href="#i-upload" /></svg>Drop a .md file
+          </button>
+          <input id="file" type="file" accept=".md,.markdown,text/markdown" hidden />
+          <button class="primary" id="write">
+            <svg><use href="#i-plus" /></svg>New design
+          </button>
+        </div>
+      </header>
+      <nav class="system" aria-label="Workspace">
+        <button id="deviceStatus" aria-label="Compute settings">
+          <span class="led"></span><span id="hardware">Checking…</span
+          ><span id="shortDevice" aria-hidden="true">…</span><svg><use href="#i-settings" /></svg>
+        </button>
+        <button id="apiHelp" title="Local API">API</button>
+        <button id="guide" title="Studio guide" aria-label="Studio guide">
+          <svg><use href="#i-help" /></svg>
+        </button>
+        <button id="account" class="accountButton" aria-label="ChatGPT connection">
+          <img src="/static/chatgpt-logo-white.svg" alt="" width="17" /><span id="accountLabel"
+            >ChatGPT</span
+          >
+        </button>
+      </nav>
+
+      <main id="viewer" aria-label="Replay">
+        <canvas id="table" role="img" aria-label="Game board" hidden></canvas>
+        <div id="searchLayer" hidden aria-hidden="true"></div>
+        <div class="viewerHead">
+          <div class="gameGroup">
+            <label class="picker"
+              ><svg><use href="#i-grid" /></svg
+              ><select id="sample" aria-label="Replay game"></select
+              ><svg><use href="#i-down" /></svg
+            ></label>
+            <button type="button" id="peak" hidden>
+              <span>Peak<span> stakes</span></span>
+            </button>
+            <button id="follow" aria-pressed="false" hidden>
+              <span class="led"></span><span>Follow live</span>
+            </button>
+          </div>
+          <button type="button" id="focusRun">
+            <span class="focusState"></span>
+            <span class="focusReading"></span>
+            <svg aria-hidden="true"><use href="#i-arrow" /></svg>
+          </button>
+          <div class="cameraKeys">
+            <button
+              type="button"
+              id="searchView"
+              class="icon"
+              aria-label="Show search visits"
+              aria-pressed="false"
+              title="Show search visits"
+              hidden
+            >
+              <svg><use href="#i-cross" /></svg>
+              <span>Visits</span>
+            </button>
+            <button
+              class="icon"
+              id="palette"
+              title="Change the table finish"
+              aria-label="Change the table finish"
+            >
+              <svg><use href="#i-themes" /></svg>
+            </button>
+            <button class="icon" id="angle" aria-label="View from above" title="View from above">
+              <svg><use href="#i-top" /></svg>
+            </button>
+            <button class="icon" id="expand" aria-label="Expand replay" title="Expand replay">
+              <svg><use href="#i-expand" /></svg>
+            </button>
+          </div>
+        </div>
+        <div id="stage">
+          <div id="area" title="Drag to turn the board. Double-click to reset.">
+            <div id="board" hidden></div>
+            <div id="waiting" role="status" hidden></div>
+            <button type="button" id="checkBoard" aria-haspopup="dialog" title="Play from here" hidden>
+              <canvas aria-hidden="true"></canvas>
+              <span>Play from here</span>
+            </button>
+          </div>
+          <span id="pieceHint" hidden>Select a piece to jump to its move</span>
+        </div>
+        <div id="deck">
+          <div id="choices" hidden></div>
+          <div class="turnInfo">
+            <button type="button" id="moveText" aria-keyshortcuts="R" disabled></button>
+            <div class="readout">
+              <span id="rootValue"></span><button id="visits" title="Inspect this move"></button>
+            </div>
+          </div>
+          <div id="wave">
+            <svg id="signal" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="needle"></div>
+            <i id="peakMark" aria-hidden="true" hidden></i>
+            <input type="range" min="0" max="0" value="0" step="1" id="seek" aria-label="Move number" />
+            <output id="peek" hidden></output>
+          </div>
+          <div class="playbar">
+            <button
+              type="button"
+              id="highlights"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="h"
+              title="Game highlights (H)"
+              hidden
+            >
+              <span class="moveNumber" id="cursor"></span>
+              <span class="highlightLabel">
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M2 19h20M2 14l4-5 5 5 6-10 5 7" />
+                  <path d="m17 1 3 3-3 3-3-3Z" fill="currentColor" />
+                </svg>
+                <span>Highlights</span>
+              </span>
+            </button>
+            <div class="transport">
+              <button id="first" aria-label="First move" title="First move">
+                <svg><use href="#i-first" /></svg>
+              </button>
+              <button id="prev" aria-label="Previous move" title="Previous move">
+                <svg><use href="#i-prev" /></svg>
+              </button>
+              <button id="play" aria-label="Play replay" title="Play or pause (space)">
+                <svg><use href="#i-play" /></svg>
+              </button>
+              <button id="next" aria-label="Next move" title="Next move">
+                <svg><use href="#i-next" /></svg>
+              </button>
+              <button id="last" aria-label="Last move" title="Last move">
+                <svg><use href="#i-last" /></svg>
+              </button>
+            </div>
+            <div class="playTools">
+              <span id="tempoNote" aria-hidden="true"></span>
+              <button
+                id="sound"
+                type="button"
+                class="icon"
+                aria-label="Move sounds"
+                aria-keyshortcuts="m"
+                aria-pressed="false"
+                title="Turn on move sounds (M)"
+                hidden
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path d="M3 9h4l5-4v14l-5-4H3z" />
+                  <path class="loud" d="M16 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+                  <path class="mute" d="m16 10 5 5m0-5-5 5" />
+                </svg>
+              </button>
+              <label class="speed"
+                ><select
+                  id="speed"
+                  aria-label="Playback speed"
+                  title="Playback speed. Auto lingers on close calls and changes in value. Turn on Visits to see close choices before the move."
+                >
+                  <option value="auto">Auto</option>
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                  <option value="8">8×</option></select
+                ><svg><use href="#i-down" /></svg
+              ></label>
+            </div>
+          </div>
+        </div>
+      </main>
+      <aside id="sheet" aria-label="Experiment">
+        <div class="runHead">
+          <div class="folio">
+            <span id="state"></span><span id="planName"></span><span id="elapsed"></span>
+          </div>
+          <div class="gameHeading">
+            <h1 id="title"></h1>
+            <button type="button" class="link" id="howToPlay" aria-haspopup="dialog" hidden>
+              How to play<svg><use href="#i-arrow" /></svg>
+            </button>
+          </div>
+          <div class="fileActions">
+            <button id="tryExample" hidden>
+              Run example<svg><use href="#i-arrow" /></svg>
+            </button>
+            <button id="viewDesign" title="View design">
+              <svg><use href="#i-file" /></svg>Design
+            </button>
+            <button id="download" title="Export">
+              <svg><use href="#i-export" /></svg>Export
+            </button>
+            <button type="button" id="retest" title="Evaluate again" aria-haspopup="dialog" hidden>
+              <svg><use href="#i-retest" /></svg>Evaluate again
+            </button>
+            <button class="stop" id="stop" hidden>Stop run</button>
+            <button class="primary" id="resume" hidden>Resume</button>
+            <button id="showSettings" title="Run details" aria-label="Run details">
+              <svg><use href="#i-settings" /></svg>
+            </button>
+          </div>
+          <div id="previewNext" hidden>
+            <div class="previewMeta">
+              <span id="previewWork"></span>
+              <button type="button" class="link" id="previewEngine" aria-haspopup="dialog" hidden></button>
+            </div>
+            <button type="button" class="primary" id="trainLonger" aria-haspopup="dialog">
+              Train longer<svg><use href="#i-arrow" /></svg>
+            </button>
+          </div>
+        </div>
+        <div id="report">
+          <div class="notice" id="runError" hidden>
+            <div id="failureDetail"></div>
+            <button type="button" class="primary" id="editFailed" hidden>Edit this design</button>
+          </div>
+          <div id="awaitingRuling" class="notice" hidden>
+            <strong>Training is waiting for your rules.</strong>
+            <p></p>
+            <button id="reviewRun" class="primary">Review questions</button>
+          </div>
+          <section id="checkBuild" aria-labelledby="checkTitle" hidden>
+            <div id="checkSummary" role="status">
+              <small id="checkPosition"></small>
+              <h2 id="checkTitle"></h2>
+              <p id="checkDifference"></p>
+            </div>
+            <button type="button" id="checkPlay" aria-haspopup="dialog">Try the rules</button>
+            <button type="button" id="checkRetry" hidden>Retry these moves</button>
+            <button type="button" class="link" id="checkEdit" aria-haspopup="dialog">Edit this design</button>
+            <div class="checkStart">
+              <label>Training plan<select id="checkPlan" aria-describedby="checkBudget"></select></label>
+              <p id="checkBudget" aria-live="polite"></p>
+              <p id="buildFit" class="hint" hidden></p>
+              <p id="checkSpace" class="notice" hidden></p>
+              <button type="button" class="primary wide" id="checkStart">Start preview</button>
+            </div>
+            <div id="checkError" class="notice" role="alert" hidden></div>
+          </section>
+          <div class="notice" id="legacyRules" hidden>
+            This Go run predates the simple ko fix. Its saved games can include immediate recaptures. Use
+            Design → Edit and run to score the current rules.
+          </div>
+          <div class="tabs">
+            <button id="resultsTab" aria-pressed="true">Results</button>
+            <button id="trainingTab" aria-pressed="false">Training</button>
+            <button id="strengthTab" aria-pressed="false" hidden>Strength</button>
+            <button id="compareGames" aria-haspopup="dialog" hidden>
+              Compare <svg><use href="#i-arrow" /></svg>
+            </button>
+          </div>
+          <section id="results" aria-labelledby="resultsTab">
+            <div class="score">
+              <div class="big">
+                <div class="indexLabel">
+                  Bushnell index<button id="how" class="icon" aria-label="About the Bushnell index">
+                    <svg><use href="#i-help" /></svg>
+                  </button>
+                </div>
+                <div id="index"></div>
+              </div>
+              <dl id="axes"></dl>
+            </div>
+            <button type="button" id="scoreBasis" aria-haspopup="dialog" hidden></button>
+            <button type="button" id="predictionCheck" aria-haspopup="dialog" hidden></button>
+            <div id="scoreInsight" hidden></div>
+            <section id="gameContext" aria-label="Game comparisons" hidden></section>
+            <section id="mastery" aria-label="Mastery curve" hidden></section>
+            <div class="revisionActions">
+              <button type="button" id="compareOriginal" class="link" aria-haspopup="dialog" hidden>
+                <span>Compare results</span><svg><use href="#i-arrow" /></svg>
+              </button>
+              <button type="button" id="changeDesign" class="link" aria-haspopup="dialog" hidden>
+                <span>Edit and compare</span><svg><use href="#i-arrow" /></svg>
+              </button>
+            </div>
+            <div id="distribution" hidden>
+              <div class="plotTitle"><span>Tension</span><span id="hoverGame"></span></div>
+              <div id="scatter" aria-label="Select an evaluation game" role="group"></div>
+              <div class="plotFoot">
+                <div class="keys"><span class="gameKey">Game</span><span class="meanKey">Mean</span></div>
+                Decision volume
+              </div>
+            </div>
+            <div class="outcomes">
+              <div class="reportHead">
+                <h3>Outcomes</h3>
+                <span id="evalCount"></span>
+              </div>
+              <div id="outcomeMeter"></div>
+              <div id="rates"></div>
+            </div>
+            <div class="facts" id="summary"></div>
+            <p id="refNote"></p>
+            <button class="wide" id="allMetrics">
+              All Bushnell metrics <svg><use href="#i-arrow" /></svg>
+            </button>
+          </section>
+          <section id="training" aria-labelledby="trainingTab" hidden>
+            <div id="trainingStatus" role="status"></div>
+            <button type="button" class="link" id="sourceRun" hidden>
+              Open source run <svg><use href="#i-arrow" /></svg>
+            </button>
+            <div id="progress"><div id="progressFill"></div></div>
+            <ol id="stageTrack" hidden></ol>
+            <div id="engineBuild" hidden></div>
+            <div class="facts" id="trainingFacts"></div>
+            <section id="checkHistory" aria-label="Scores against earlier versions" hidden></section>
+            <div id="lossWrap" hidden>
+              <div class="reportHead">
+                <h3>Training loss</h3>
+                <span id="lossNumber"></span>
+              </div>
+              <div id="lossControls">
+                <div id="lossLegend" hidden></div>
+                <div id="lossAxes" role="group" aria-label="Training loss axis" hidden>
+                  <button
+                    type="button"
+                    id="lossTime"
+                    aria-controls="lossChart"
+                    title="Elapsed time since the first loss reading"
+                  >
+                    Time
+                  </button>
+                  <button type="button" id="lossSteps" aria-controls="lossChart" title="Optimizer updates">
+                    Steps
+                  </button>
+                </div>
+              </div>
+              <div id="lossChart">
+                <svg
+                  id="plot"
+                  role="img"
+                  aria-label="Training loss over optimizer updates"
+                  viewBox="0 0 340 106"
+                  preserveAspectRatio="none"
+                ></svg>
+                <div id="lossPins" aria-hidden="true" hidden></div>
+                <input id="lossProbe" type="range" min="0" aria-label="Inspect training loss by step" />
+              </div>
+              <div class="lossFoot">
+                <div id="plotLabels"></div>
+                <div id="lossReading" aria-hidden="true" hidden></div>
+              </div>
+              <div id="lossKey" hidden>
+                <span id="lossInterval">Mean loss</span>
+                <label id="lossBand" title="Shade the full range of losses in each interval">
+                  <input
+                    id="lossRange"
+                    type="checkbox"
+                    aria-label="Show loss range"
+                    aria-controls="lossChart"
+                  />
+                  <span id="lossSpread">Range</span>
+                </label>
+                <button id="exploreLearner" type="button" aria-haspopup="dialog" hidden>
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m2 6 8-4 8 4-8 4zM2 10l8 4 8-4M2 14l8 4 8-4"/></svg>
+                  Model sizes
+                </button>
+                <button id="lossGuide" type="button" aria-label="How to read training loss">?</button>
+              </div>
+            </div>
+            <button type="button" class="wide" id="firstMoves" hidden>
+              First moves through training <svg><use href="#i-arrow" /></svg>
+            </button>
+            <div id="learnerTime" hidden></div>
+            <div id="ladder" hidden></div>
+          </section>
+          <section id="strength" aria-labelledby="strengthTab" hidden></section>
+          <div id="footnote"></div>
+          <a id="classic" href="/classic" hidden>Classic dashboard ↗</a>
+        </div>
+      </aside>
+    </div>
+    <dialog id="history" aria-labelledby="historyTitle">
+      <div class="dialogHead">
+        <h2 id="historyTitle">Runs</h2>
+        <button class="icon dismiss" aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="historyTools">
+        <label class="findRun">
+          <svg aria-hidden="true"><use href="#i-find" /></svg>
+          <input
+            type="search"
+            id="findRun"
+            aria-label="Find a run"
+            aria-controls="runs"
+            autocomplete="off"
+            placeholder="Game, plan or run ID"
+          />
+        </label>
+        <span id="matches" role="status"></span>
+      </div>
+      <p class="historyEmpty" id="historyEmpty" hidden>
+        Your runs will appear here. Explore the included replay or start a new design.
+      </p>
+      <div class="runColumns" aria-hidden="true">
+        <span>Game</span><span class="runPlan">Training</span><span>Index</span
+        ><span class="runStarted">Started</span>
+      </div>
+      <div id="runs" aria-label="Saved runs"></div>
+      <div id="noMatches" hidden>
+        <strong>No matching runs</strong>
+        <button class="link" id="clearSearch">Clear search</button>
+      </div>
+    </dialog>
+    <dialog id="composer" aria-labelledby="composerTitle">
+      <div class="dialogHead">
+        <h2 id="composerTitle">New design</h2>
+        <button type="button" class="link" id="blankDraft" hidden>Blank draft</button>
+        <button class="icon dismiss" aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="composeBody">
+        <section class="editPane">
+          <div class="editorTools">
+            <label for="markdown" id="draftName">Design.md</label>
+            <button type="button" class="link" id="restoreDraft" hidden>Undo replace</button>
+            <button id="import">
+              <svg><use href="#i-upload" /></svg><span id="importLabel">Choose file</span>
+            </button>
+          </div>
+          <div id="draftError" class="notice" role="alert" hidden></div>
+          <button type="button" class="link" id="retryCheck" hidden>Retry local check</button>
+          <button type="button" class="link" id="rulingJump" aria-controls="markdown" hidden>
+            <span></span><b>Review</b>
+          </button>
+          <textarea
+            id="markdown"
+            spellcheck="false"
+            aria-label="Game rules" aria-describedby="draftSize draftError"
+            placeholder="# My game&#10;&#10;Describe the board, who starts, what players can do and how the game ends."
+          ></textarea>
+          <button type="button" id="ruleHint" aria-haspopup="dialog" hidden>
+            <span class="ruleFigure" aria-hidden="true"></span>
+            <span><strong id="ruleHintTitle"></strong><small id="ruleHintDetail"></small></span>
+            <svg><use href="#i-arrow" /></svg>
+          </button>
+          <div id="presets" role="group" aria-label="Example designs">
+            <div class="shelfTitle">
+              <strong>Playable examples</strong>
+              <button type="button" class="link" id="allExamples" aria-haspopup="dialog">
+                Browse all <svg aria-hidden="true"><use href="#i-arrow" /></svg>
+              </button>
+            </div>
+            <div class="shelf" id="sampleGames"></div>
+          </div>
+        </section>
+        <section class="planPane">
+          <div id="implementation"></div>
+          <button type="button" class="link" id="validateDraft" aria-describedby="draftFit" hidden>Check engine fit</button>
+          <p id="draftFit" class="hint" role="status" hidden></p>
+          <div id="draftTraining" hidden>
+            <label
+              >Training plan<select id="composePlan">
+                <option value="preview">Preview</option>
+                <option value="extended">2-hour benchmark</option>
+                <option value="curriculum">Full curriculum</option>
+              </select></label
+            >
+            <div id="planInfo" class="hint"></div>
+            <button class="wide" id="composeCompute" title="Run settings" aria-haspopup="dialog">
+              <svg><use href="#i-chip" /></svg><span></span><svg><use href="#i-settings" /></svg>
+            </button>
+            <p id="diskNote" class="notice" role="status" hidden></p>
+          </div>
+          <label id="compareDraft" hidden>
+            <input id="keepComparison" type="checkbox" />
+            <span>Compare with <strong id="compareTitle"></strong> after training</span>
+          </label>
+          <button type="button" class="link" id="tryLine" aria-haspopup="dialog" hidden>
+            <svg><use href="#i-branch" /></svg><span></span>
+          </button>
+          <div id="composeError" class="notice" role="alert" hidden></div>
+          <div class="planActions">
+            <button type="button" class="link" id="tryDraft" aria-haspopup="dialog" hidden>
+              <svg><use href="#i-play" /></svg>Try the rules
+            </button>
+            <button class="primary" id="start" hidden disabled>Start preview</button>
+          </div>
+          <section id="manual" aria-labelledby="agentTitle" hidden>
+            <h3 id="agentTitle">Use your own agent</h3>
+            <p id="handoffHint"></p>
+            <div>
+              <button type="button" id="copyPrompt" aria-live="polite">Copy prompt</button>
+              <button type="button" id="addCode" aria-haspopup="dialog">Paste code</button>
+            </div>
+          </section>
+          <span id="draftState" role="status" class="visuallyHidden"></span>
+        </section>
+      </div>
+      <div class="dialogFoot">
+        <button class="link" id="saveDraft" hidden>
+          Save draft <svg><use href="#i-export" /></svg>
+        </button>
+        <button class="link" id="template">
+          Download template <svg><use href="#i-export" /></svg></button
+        ><span id="draftSize">Markdown · 64 KB maximum</span>
+      </div>
+    </dialog>
+    <dialog id="rulesEditor" aria-labelledby="rulesHeading">
+      <div class="dialogHead">
+        <h2 id="rulesHeading">Rules review</h2>
+        <button class="icon dismiss" aria-label="Close review">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="ruleWorkspace">
+        <section class="ruleNotebook">
+          <div id="ruleSource"></div>
+          <nav id="ruleIndex" aria-label="Rule questions"></nav>
+          <button type="button" id="askReviewer" class="link">Review with ChatGPT</button>
+        </section>
+        <section class="ruleQuestion">
+          <div id="ruleTopic"></div>
+          <h3 id="ruleQuestion" tabindex="-1"></h3>
+          <div id="ruleAnswers"></div>
+          <div class="notice" role="alert" id="reviewError" hidden></div>
+          <div class="ruleControls">
+            <button type="button" id="ruleBack" class="link">Back</button>
+            <button type="button" id="ruleNext" class="primary">Next</button>
+          </div>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <div class="dialogHead">
+        <h2 id="settingsTitle">Run settings</h2>
+        <button class="icon dismiss" aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <form id="settingsForm">
+        <div class="dialogBody">
+          <label>Training plan<select id="settingsPlan"></select></label>
+          <p id="planHelp" class="hint"></p>
+          <div class="row">
+            <label>Training device<select id="device"></select></label>
+            <label>Search and evaluation<select id="searchDevice"></select></label>
+          </div>
+          <p class="hint" id="deviceInfo"></p>
+          <div class="computeCheck">
+            <button type="button" class="link" id="testDevices">
+              <svg><use href="#i-chip" /></svg>Test devices
+            </button>
+            <span id="computeResult" role="status">Runs a small local training and search check.</span>
+          </div>
+          <label id="warmChoice" hidden>
+            <span>Prepare next preview</span>
+            <input id="warmNext" type="checkbox" role="switch" aria-label="Prepare next preview" aria-describedby="warmHelp"/>
+            <span class="hint" id="warmHelp">After each offline preview, keep Python ready for 60 seconds. Uses extra memory and a little CPU time.</span>
+          </label>
+          <div id="limits" class="row" hidden>
+            <label>Time limit in minutes<input type="number" step="any" min="0.01" id="minutes" /></label>
+            <label>Maximum tier<select id="maxTier"></select></label>
+          </div>
+          <p id="diskGuide" class="hint" role="status" hidden></p>
+          <details id="modelGuide" hidden>
+            <summary>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V15h4v4zm7 0V10h4v9zm7 0V4h4v15z"/></svg>
+              Model sizes and memory <svg aria-hidden="true"><use href="#i-down"/></svg>
+            </summary>
+            <p class="hint" id="guideGrowth">
+              A wider model can track more patterns at once. More blocks let it combine them.
+              When learning slows, Studio can move up a size and keep the weights it learned.
+            </p>
+            <div class="guideHead">
+               <div>
+                 <strong>Example board</strong>
+                 <span>For this estimate only</span>
+               </div>
+               <div class="guideSize">
+                 <select id="guideRows" aria-label="Example rows"></select> ×
+                 <select id="guideCols" aria-label="Example columns"></select>
+               </div>
+            </div>
+            <p id="guidePick" class="hint">Pick a row to set a maximum. Pick it again to reset.</p>
+            <div class="sizesHeading" aria-hidden="true"><span>Tier</span><span title="Simulations per move">Sims</span><span>Batch</span><span id="sizeTitle">Core memory</span></div>
+            <div id="sizeBars" role="group" aria-label="Choose maximum model size"></div>
+            <div id="sizeDetail" role="status"></div>
+            <p class="hint" id="sizeExplanation"></p>
+            <p class="hint" id="diskDetail" hidden></p>
+          </details>
+          <div class="row">
+            <label>Evaluation games<input type="number" min="1" max="10000" id="evalGames" /></label>
+            <label
+              >Random seed<input type="number" min="0" max="2147483647" id="runSeed" placeholder="7"
+            /></label>
+          </div>
+          <label>Index reference<select id="reference"></select></label>
+          <p class="hint">
+            These settings apply to new drafts. To train a completed preview, choose Train longer
+            on its results. This browser remembers devices. Other settings last for this tab.
+          </p>
+        </div>
+        <div class="dialogFoot">
+          <button class="link" type="button" id="defaults">Restore defaults</button
+          ><button class="primary" type="submit">Apply settings</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="longTraining" aria-labelledby="longTitle">
+      <div class="dialogHead">
+        <h2 id="longTitle">Train longer</h2>
+        <button type="button" class="icon dismiss" aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <form id="longForm">
+        <div class="dialogBody">
+          <div>
+            <h3 id="longGame"></h3>
+            <p>Train a fresh model on the same rules. Your preview stays available for comparison.</p>
+          </div>
+          <label>Training time<select id="longPlan" aria-describedby="longBudget"></select></label>
+          <p id="longBudget" class="hint" aria-live="polite"></p>
+          <details id="longDevices">
+            <summary id="longCompute"></summary>
+            <div class="row">
+              <label>Train on<select id="longDevice"></select></label>
+              <label>Search on<select id="longSearch"></select></label>
+            </div>
+          </details>
+          <p id="longSpace" class="notice" role="status" hidden></p>
+          <p id="longError" class="notice" role="alert" hidden></p>
+        </div>
+        <div class="dialogFoot">
+          <button type="button" class="link dismiss">Cancel</button>
+          <button type="submit" class="primary" id="longStart">Start training</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="evaluate" aria-labelledby="evaluateTitle">
+      <div class="dialogHead">
+        <h2 id="evaluateTitle">Evaluate again</h2>
+        <button type="button" class="icon dismiss" aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <form id="retestForm">
+        <div class="dialogBody">
+          <div class="modelSlip">
+            <div id="modelPrint" aria-hidden="true"></div>
+            <div>
+              <h3 id="modelName"></h3>
+              <span id="modelSpec"></span>
+            </div>
+          </div>
+          <p>
+            Studio keeps the original results. No training or ChatGPT request is needed.
+          </p>
+          <div class="row">
+            <label
+              >Evaluation games<input id="retestGames" type="number" required min="1" max="10000"
+            /></label>
+            <label
+              >Simulations per move<input id="retestSims" type="number" required min="2" max="4096"
+            /></label>
+          </div>
+          <div class="row">
+            <label
+              >Evaluation seed<input type="number" id="retestSeed" required min="0" max="2147483647"
+            /></label>
+            <label>Search device<select id="retestDevice"></select></label>
+          </div>
+          <div class="row">
+            <label>Sampled opening moves
+              <input id="retestOpening" type="number" required min="0" max="10000" aria-describedby="openingGuide" />
+            </label>
+            <button type="button" class="link" id="retestStandard">Use standard</button>
+          </div>
+          <p id="openingGuide" class="hint"></p>
+          <p id="matchSettings" class="hint" hidden></p>
+          <p id="retestGuide" class="hint" role="status"></p>
+          <div class="notice" id="retestError" role="alert" hidden></div>
+        </div>
+        <div class="dialogFoot">
+          <button type="button" class="link" id="retestReset">Original settings</button>
+          <button type="submit" class="primary" id="retestStart">Start evaluation</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="info" aria-labelledby="infoTitle">
+      <div class="dialogHead">
+        <h2 id="infoTitle"></h2>
+        <button class="icon dismiss" aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="contents" class="dialogBody"></div>
+    </dialog>
+    <dialog id="identity" aria-labelledby="identityTitle">
+      <div class="dialogHead">
+        <h2 id="identityTitle">Your ChatGPT plan</h2>
+        <button class="icon dismiss" aria-label="Close">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div class="dialogBody">
+        <p>
+          Turn a written design into playable rules with your own eligible ChatGPT plan. Studio is free.
+          ChatGPT limits and credits apply.
+        </p>
+        <div id="accounts"></div>
+        <div class="notice" id="identityAlert" role="alert" hidden></div>
+        <details>
+          <summary>Privacy and local storage</summary>
+          <p>
+            Signing in shares an installation ID and the app name with OpenAI. Studio stores the verified
+            account ID, email, registration and tokens in your private user folder. There is no analytics
+            service.
+          </p>
+          <p>
+            An optional review sends the design and instructions to OpenAI once. Approving a build
+            sends the design and instructions separately. Studio can send the generated code, test
+            positions and local results for corrections and review. With position checks on, a build
+            uses up to five requests. Turning them off allows one draft and one repair. Omit private
+            data. Runs, replays and models stay in the local runs folder until you remove them.
+          </p>
+          <p>
+            Sign out to clear local tokens and request revocation. Registration and account labels remain so
+            you can reconnect. To erase them, disconnect first and remove
+            <code>~/.config/selfplay-studio</code>. Use only on a trusted, single-user machine.
+          </p>
+          <a href="https://openai.com/policies/privacy-policy/" target="_blank" rel="noreferrer"
+            >OpenAI privacy policy ↗</a
+          >
+        </details>
+        <p class="hint">
+          Signing in saves a private credential on this computer. You approve each rules review and
+          implementation separately. Training and evaluation stay local.
+        </p>
+        <div id="connect"></div>
+        <a class="usage" href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer"
+          >Manage usage ↗</a
+        >
+      </div>
+    </dialog>
+    <div id="dropOverlay" hidden>
+      <div>
+        <span class="dropFile"
+          ><svg><use href="#i-file" /></svg> Markdown · 64 KB max</span
+        >
+        <strong id="dropAction">Drop your design</strong>
+        <span id="dropDetails"></span>
+      </div>
+    </div>
+  </body>
+</html>

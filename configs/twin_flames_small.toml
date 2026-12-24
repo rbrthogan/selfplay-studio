@@ -1,0 +1,76 @@
+experiment_name = "twin-flames-small-factored"
+seed = 7
+game = "twin_flames"
+run_notes = [
+  "Starter Twin Flames factored-placement configuration for local smoke tests and early experiments.",
+  "Small board: 70 cells, 4 randomized blockers, factored into one placement decision at a time.",
+  "No-reference-bot recipe: outcome-weighted replay plus tier-normalized checkpoint-lag monitoring.",
+  "For full curriculum training, prefer: selfplay maintain-auto twin_flames.",
+]
+
+[mcts]
+simulations = 96
+c_puct = 1.25
+dirichlet_alpha = 0.15
+dirichlet_epsilon = 0.25
+root_temperature = 1.0
+temperature_drop_move = 16
+
+[self_play]
+games_per_iteration = 16
+max_moves_per_game = 80
+explore_until_move = 16
+sample_move_cutoff = 16
+workers = 1
+device = "auto"
+replay_buffer_size = 32768
+keep_game_records = true
+record_root_visits = true
+game_record_budget = 2
+
+[training]
+iterations = 100
+epochs_per_iteration = 1
+batch_size = 128
+learning_rate = 0.0005
+weight_decay = 0.0001
+gradient_clip_norm = 1.0
+value_loss_weight = 1.0
+policy_loss_weight = 1.0
+checkpoint_every = 1
+steps_per_epoch = 64
+device = "mps"
+backend = "torch"
+replay_sampling_strategy = "outcome_weighted"
+replay_decisive_sampling_weight = 1.0
+replay_draw_sampling_weight = 0.5
+replay_truncated_sampling_weight = 0.1
+
+[evaluation]
+enabled = true
+games_per_iteration = 16
+device = "auto"
+temperature = 0.0
+max_moves_per_game = 80
+random_opening_moves = 8
+reference_bot = "auto"
+reference_bot_interval = 10
+compare_with_random = false
+compare_with_bootstrap = true
+compare_with_bootstrap_interval = 20
+compare_with_checkpoint_lags = [48, 96]
+compare_with_checkpoint_lag_interval = 10
+
+[logging]
+root_dir = "runs/twin-flames-small-factored"
+jsonl_dir = "logs"
+checkpoint_dir = "checkpoints/twin-flames-small-factored"
+tensorboard = true
+flush_every = 1
+
+[model]
+channels = 64
+residual_blocks = 4
+value_hidden_size = 192
+policy_hidden_size = 256
+dropout = 0.0

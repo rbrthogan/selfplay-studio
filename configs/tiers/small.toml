@@ -1,0 +1,28 @@
+# Tier: Small — compact games (Connect 4 scale)
+#
+# This is a PARTIAL template — it documents the tier-specific knobs only.
+# Game-specific fields (game, max_moves_per_game, dirichlet_alpha, …) are
+# filled in by `selfplay sweep` / `build_tier_config()`.
+# Target games: Connect 4, Breakthrough, simple invented games.
+
+[model]
+residual_blocks = 4
+channels = 64
+value_hidden_size = 128
+policy_hidden_size = 128
+
+[mcts]
+simulations = 64
+
+[self_play]
+games_per_iteration = 16
+replay_buffer_size = 25000
+
+[training]
+batch_size = 128
+epochs_per_iteration = 8
+learning_rate = 0.002
+steps_per_epoch = 64
+
+[evaluation]
+games_per_iteration = 16

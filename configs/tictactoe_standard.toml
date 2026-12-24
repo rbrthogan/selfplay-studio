@@ -1,0 +1,73 @@
+experiment_name = "tictactoe"
+seed = 7
+game = "tictactoe"
+run_notes = [
+  "Standard tic-tac-toe configuration.",
+  "Small model and few simulations — the game tree is tiny (362880 states).",
+]
+
+[mcts]
+simulations = 16
+c_puct = 1.25
+dirichlet_alpha = 0.8
+dirichlet_epsilon = 0.25
+root_temperature = 1.0
+temperature_drop_move = 5
+
+[self_play]
+games_per_iteration = 16
+max_moves_per_game = 9
+explore_until_move = 5
+sample_move_cutoff = 5
+workers = 1
+device = "auto"
+replay_buffer_size = 20000
+keep_game_records = true
+record_root_visits = false
+
+[training]
+iterations = 50
+epochs_per_iteration = 2
+batch_size = 128
+learning_rate = 0.001
+weight_decay = 0.0001
+gradient_clip_norm = 1.0
+value_loss_weight = 1.0
+policy_loss_weight = 1.0
+checkpoint_every = 1
+steps_per_epoch = 32
+device = "auto"
+backend = "torch"
+replay_sampling_strategy = "outcome_weighted"
+replay_decisive_sampling_weight = 1.0
+replay_draw_sampling_weight = 0.5
+replay_truncated_sampling_weight = 0.1
+
+[evaluation]
+enabled = true
+games_per_iteration = 16
+device = "auto"
+temperature = 0.0
+max_moves_per_game = 9
+random_opening_moves = 2
+reference_bot = "auto"
+reference_bot_interval = 10
+compare_with_random = false
+compare_with_bootstrap = true
+compare_with_bootstrap_interval = 10
+compare_with_checkpoint_lags = []
+compare_with_checkpoint_lag_interval = 10
+
+[logging]
+root_dir = "runs/tictactoe"
+jsonl_dir = "logs"
+checkpoint_dir = "checkpoints/tictactoe"
+tensorboard = true
+flush_every = 1
+
+[model]
+channels = 32
+residual_blocks = 2
+value_hidden_size = 64
+policy_hidden_size = 64
+dropout = 0.0

@@ -1,0 +1,28 @@
+# Tier: Nano — trivially solved games (tic-tac-toe scale)
+#
+# This is a PARTIAL template — it documents the tier-specific knobs only.
+# Game-specific fields (game, max_moves_per_game, dirichlet_alpha, …) are
+# filled in by `selfplay sweep` / `build_tier_config()`.
+# Target games: tic-tac-toe, trivially solved puzzles.
+
+[model]
+residual_blocks = 2
+channels = 32
+value_hidden_size = 64
+policy_hidden_size = 64
+
+[mcts]
+simulations = 32
+
+[self_play]
+games_per_iteration = 8
+replay_buffer_size = 12000
+
+[training]
+batch_size = 64
+epochs_per_iteration = 4
+learning_rate = 0.002
+steps_per_epoch = 32
+
+[evaluation]
+games_per_iteration = 8

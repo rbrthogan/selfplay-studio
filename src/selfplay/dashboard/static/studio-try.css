@@ -1,0 +1,1090 @@
+/* A short local playtest, with the same finishes as the replay table. */
+#tryRules {
+  --p1: #292926;
+  --p2: #fff7df;
+  --tray: #fb4b1b;
+  --well: #c33b17;
+  --turn: var(--p1);
+  --gutter: clamp(18px, 2.4vw, 29px);
+  width: min(94vw, 844px);
+}
+#tryRules[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.58fr) minmax(270px, 1fr);
+  grid-template-areas: "table head" "table side" "table controls";
+  grid-template-rows: auto 1fr auto;
+}
+#tryRules::backdrop {
+  background: #27281ecc;
+}
+#tryRules[data-player="p2"] {
+  --turn: var(--p2);
+}
+#tryRules[data-game="designed"] {
+  --tray: #373936;
+  --well: #212321;
+  --p1: var(--signal);
+}
+#tryRules[data-game="rings"] {
+  --tray: #20394b;
+  --well: #102234;
+  --p1: var(--signal);
+}
+#tryRules[data-game="othello"] {
+  --tray: #3a7359;
+  --well: #215038;
+}
+#tryRules:is([data-game="go9x9"], [data-game="checkers"]) {
+  --tray: #e6ad4f;
+  --well: #c18c39;
+}
+#tryRules > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tryHeader {
+  grid-area: head;
+  padding: var(--gutter);
+  position: relative;
+}
+#tryHeading,
+#tryCount {
+  font: var(--mono);
+  color: var(--muted);
+}
+#tryHeading {
+  padding-right: 32px;
+  outline: none;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+}
+#tryHeading::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--signal);
+  border-radius: 50%;
+}
+#tryClose {
+  position: absolute;
+  right: 14px;
+  top: 15px;
+  min-height: 38px;
+  width: 38px;
+  border-radius: 50%;
+}
+#tryTitle {
+  font-size: clamp(29px, 3vw, 36px);
+  line-height: 1.06;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 18px;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+.trySide {
+  grid-area: side;
+  padding: 0 var(--gutter);
+}
+#tryMoveStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 660 20px/1.2 var(--display);
+  letter-spacing: -0.04em;
+  padding-top: 21px;
+  border-top: 1px solid var(--fine);
+}
+#tryRules:is([data-player="p1"], [data-player="p2"]) #tryMoveStatus::before {
+  content: "";
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--turn);
+  box-shadow:
+    inset 0 0 0 3px var(--turn),
+    inset 0 0 0 4px #a793653d,
+    0 0 0 1px #26241230,
+    0 2px 2px #26241233;
+}
+#tryCount {
+  margin-top: 11px;
+}
+#tryGuide,
+#tryRecord p {
+  line-height: 1.45;
+  color: var(--muted);
+  margin: 14px 0 0;
+  white-space: pre-line;
+}
+#tryGuide {
+  max-height: 9em;
+  overflow: auto;
+}
+.tryActions {
+  grid-area: controls;
+  padding: var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tryActions > :is(#tryError, #tryChoice, .tryFoot) {
+  grid-column: 1/-1;
+}
+.tryActions button {
+  border-color: var(--fine);
+  min-height: 42px;
+}
+.tryFoot {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: inherit;
+}
+.tryActions #tryReturn {
+  border: none;
+  min-height: 44px;
+  grid-area: 1/1/2/-1;
+  align-self: start;
+  z-index: 1;
+  padding-inline: 8px;
+}
+#tryRecord:not([hidden]) + #tryReturn {
+  grid-column: 2;
+}
+#tryRecord {
+  font-size: 13px;
+  grid-area: 1/1/2/-1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+}
+#tryRecord summary {
+  width: 47%;
+  line-height: 20px;
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--red);
+}
+#tryRecord summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#tryRecord p {
+  margin: 0 0 8px;
+}
+#tryRecord[open] p {
+  margin-top: 12px;
+}
+#tryRecord textarea {
+  font: var(--mono);
+  height: 64px;
+  resize: vertical;
+  display: block;
+}
+#tryChoice {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+#tryPlay {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 65px;
+}
+#tryChoice select[hidden] + #tryPlay {
+  flex: 1;
+}
+#tryBoard {
+  grid-area: table;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: clamp(22px, 3vw, 36px);
+  min-height: min(420px, 57dvh);
+  background: radial-gradient(ellipse at 42% 34%, #f4f3e9, #e2e1d7);
+  border-right: 1px solid var(--fine);
+  isolation: isolate;
+}
+#tryBoard pre {
+  width: 100%;
+  white-space: pre;
+  max-height: 57dvh;
+  overflow: auto;
+  font: var(--mono);
+  line-height: 1.55;
+}
+#tryBoard[aria-busy] {
+  cursor: progress;
+}
+#tryBoard[aria-busy] button {
+  cursor: progress;
+}
+#tryBoard[aria-busy]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--signal);
+  transform-origin: left;
+  animation: tryBusy 4s ease-out 0.25s both;
+}
+@keyframes tryBusy {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+.tryFace {
+  width: min(100%, calc(68dvh * var(--ratio)), calc(106px * var(--units)));
+  box-sizing: border-box;
+  position: relative;
+  padding: min(2%, calc(2% * var(--ratio)));
+  border-radius: 5%;
+  background: var(--tray);
+  box-shadow:
+    inset 0 1px 2px #fff9d950,
+    0 4px var(--well),
+    0 6px 6px #35241247,
+    4px 15px 28px #2719083d;
+}
+.tryRow {
+  display: flex;
+  justify-content: center;
+}
+#tryRules .tryColumns {
+  display: flex;
+  align-items: stretch;
+}
+#tryBoard .tryColumn,
+#tryBoard .trySlot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  min-height: 0;
+  min-width: 0;
+  gap: 0;
+  width: calc(100% / var(--units));
+  border: 0;
+  background: transparent;
+}
+#tryBoard .tryColumn {
+  display: block;
+  border-radius: 20px;
+  overflow: hidden;
+}
+#tryRules[data-finish="clay"] { --well: #c83212; }
+#tryRules[data-finish="clay"] .lastStone::after { background: var(--signal); }
+.tryColumn b {
+  display: block;
+  text-align: center;
+  font: var(--mono);
+  color: #40170d;
+  margin-block: 2px 4px;
+}
+#tryBoard .tryColumn .trySlot {
+  width: 100%;
+}
+#tryBoard .trySlot {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.trySlot[data-n="3"] {
+  visibility: hidden;
+}
+.trySlot::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background: var(--well);
+  box-shadow:
+    inset 0 3px 4px #0f140f59,
+    0 1px 1px #fffbea47;
+}
+.trySlot[data-n="2"]::before {
+  background: repeating-linear-gradient(45deg, #a29d87 0 2px, #373630 2px 5px);
+}
+.tryStone,
+.trySlot .stoneExit {
+  position: absolute;
+  inset: 8%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  background: var(--p1);
+  border-radius: 50%;
+  color: var(--p2);
+  box-shadow:
+    inset 0 1px 2px #fffcee88,
+    inset 0 -2px 3px #35261157,
+    0 3px 3px #130d074a;
+}
+.trySlot[data-n="-1"] .tryStone {
+  background: var(--p2);
+  color: var(--p1);
+}
+.tryStone::before {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border-radius: 50%;
+  border: 1px solid #ac926438;
+  box-shadow: 0 1px #fff8cc36;
+}
+.tryWinner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ffec92;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #3f351c90;
+}
+.lastStone::after {
+  content: "";
+  position: absolute;
+  inset: 40%;
+  border-radius: 50%;
+  background: currentColor;
+}
+#tryBoard button.trySlot::before {
+  border: 1px solid #fff9d865;
+}
+#tryBoard button:is(:hover, :focus-visible).tryColumn {
+  background: #fff3dc52;
+}
+#tryBoard button.trySlot:is(:hover, :focus-visible)::before {
+  box-shadow: inset 0 0 0 3px var(--turn);
+}
+#tryBoard button:focus-visible {
+  outline: 3px solid #ffdc61;
+  outline-offset: 0;
+  z-index: 3;
+}
+#tryBoard button:active {
+  transform: none;
+}
+#tryRules[data-finish="gold"] {
+  --well: #b97d37;
+}
+#tryRules[data-finish="gold"] .lastStone::after {
+  background: var(--signal);
+}
+#tryRules[data-black] .tryWinner::after {
+  border-color: #9b290e;
+  box-shadow: 0 0 0 2px var(--sun);
+}
+#tryRules.tryMapped #tryPlay {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  font-weight: 620;
+  font-size: 15px;
+}
+#tryRules.tryMapped #tryPlay:hover { background: #414139; }
+#tryRules.tryMapped #tryReturn.primary {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  box-shadow: none;
+}
+#tryRules.tryMapped #tryReturn.primary:hover { color: var(--ink); text-decoration: underline; }
+#tryBoard .tryGrid {
+  --axis: 21px;
+  --rim: 2%;
+  padding: var(--rim);
+  margin-bottom: var(--axis);
+  margin-left: var(--axis);
+  max-width: calc(100% - var(--axis));
+}
+.tryGrid .tryRow {
+  position: relative;
+}
+.tryGrid .tryRow::before,
+.tryFiles {
+  position: absolute;
+  font: var(--mono);
+  color: var(--muted);
+  pointer-events: none;
+  text-align: center;
+}
+.tryGrid .tryRow::before {
+  content: attr(data-rank);
+  right: calc(100% + var(--rim) + 4px);
+  width: var(--axis);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.tryFiles {
+  inset: calc(100% + 11px) var(--rim) auto;
+  display: grid;
+  grid-template-columns: repeat(var(--units), 1fr);
+}
+#tryRules[data-black] #tryBoard button.trySlot::before {
+  border-color: #72512520;
+}
+#tryRules[data-black] #tryBoard button.trySlot[data-n="0"]::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: var(--turn);
+  opacity: 0;
+  pointer-events: none;
+}
+#tryRules[data-black] #tryBoard button.trySlot[data-n="0"]:focus-visible::after {
+  opacity: 0.56;
+}
+@media (hover: hover) {
+  #tryRules[data-black] #tryBoard button.trySlot[data-n="0"]:hover::after {
+    opacity: 0.56;
+  }
+}
+.tryFace.tryDial {
+  padding: 0;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.tryDial canvas,
+.tryRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#tryBoard .tryRing .trySlot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tryTurn {
+    animation: trySpin 0.42s 0.09s cubic-bezier(0.49, 0, 0.18, 1) both;
+  }
+}
+@keyframes trySpin {
+  from {
+    transform: rotate(var(--rotation));
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-width: 680px) {
+  #tryRules[open] {
+    width: min(95vw, 440px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "head" "side" "table" "controls";
+  }
+  .tryHeader {
+    padding: 15px var(--gutter) 0;
+  }
+  #tryHeading {
+    font-size: 11px;
+    min-height: 16px;
+  }
+  #tryClose {
+    top: 7px;
+    right: 9px;
+  }
+  #tryTitle {
+    font-size: 26px;
+    margin-top: 5px;
+    padding-right: 24px;
+  }
+  .trySide {
+    display: flex;
+    align-items: baseline;
+    gap: 5px 10px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 11px var(--gutter);
+  }
+  #tryMoveStatus {
+    font-size: 17px;
+    border: none;
+    padding-top: 0;
+    gap: 6px;
+  }
+  #tryRules[data-player] #tryMoveStatus::before {
+    height: 16px;
+    width: 16px;
+  }
+  #tryCount {
+    font-size: 11px;
+    margin: 0;
+  }
+  #tryGuide {
+    width: 100%;
+    margin: 0;
+    font-size: 13px;
+  }
+  #tryBoard {
+    min-height: 150px;
+    padding: 16px 13px 22px;
+    border: none;
+  }
+  #tryBoard .tryFace {
+    width: min(100%, calc(max(246px, 91dvh - 295px) * var(--ratio)), calc(98px * var(--units)));
+  }
+  #tryBoard .tryGrid {
+    --axis: 16px;
+  }
+  /* Keep the same three rows of controls when a swap becomes available. */
+  #tryRules.tryMapped[data-black] #tryGuide { min-height: 2.9em; }
+  #tryRules.tryMapped[data-black] .tryActions:has(#tryAction[hidden]):has(#tryScan:not([hidden])) #tryChoice {
+    grid-column: 1;
+  }
+  #tryRules.tryMapped[data-black] #tryChoice:not([hidden]):has(#tryAction[hidden]) + #tryScan {
+    grid-column: 2;
+    padding-inline: 3px;
+  }
+  .tryGrid .tryRow::before,
+  .tryFiles {
+    font-size: 10px;
+  }
+  .tryFiles { top: calc(100% + 8px); }
+  .tryActions {
+    padding: 12px var(--gutter);
+    gap: 8px;
+  }
+  #tryRecord textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 375px) {
+  #tryRules {
+    --gutter: 13px;
+  }
+  #tryCount {
+    font-size: 10px;
+  }
+  #tryMoveStatus {
+    font-size: 16px;
+  }
+}
+@media (max-width: 680px) and (max-height: 620px) {
+  .tryHeader {
+    padding-top: 10px;
+  }
+  .trySide {
+    padding-block: 7px;
+  }
+  #tryBoard {
+    padding-block: 9px 13px;
+  }
+  .tryActions {
+    padding-block: 8px;
+    gap: 6px;
+  }
+}
+
+#playPosition {
+  gap: 7px;
+  min-width: 36px;
+  font-size: 12px;
+  padding-inline: 8px;
+  flex-shrink: 0;
+}
+.viewerHead { container-type: inline-size; }
+@container (max-width: 555px) {
+  #playPosition { padding-inline: 5px; gap: 5px; }
+  #playPosition span { display: none; }
+  #playPosition::after { content: attr(data-short); }
+  .gameGroup:has(#playPosition:not([hidden])) { gap: 3px; }
+}
+@container (max-width: 435px) {
+  .gameGroup:has(#playPosition:not([hidden])) #peak span { display: none; }
+  .gameGroup:has(#playPosition:not([hidden])) #peak { min-width: 28px; padding: 0; }
+}
+@container (max-width: 335px) {
+  #playPosition { padding-inline: 3px; min-width: 32px; }
+  #playPosition svg { display: none; }
+}
+#tryRules:has(#tryModel:not([hidden])) #tryGuide {
+  min-height: 2.9em;
+}
+#tryModel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1.32fr;
+  gap: inherit;
+}
+#tryModel button {
+  padding-inline: 5px;
+}
+#tryHints[aria-expanded="true"] {
+  background: #e6ecba;
+  border-color: #939c54;
+}
+.tryActions[aria-busy] #tryModel button {
+  opacity: 0.7;
+  cursor: progress;
+}
+#tryBoard .tryFace {
+  container-type: inline-size;
+}
+.tryHintPin {
+  --pin-color: #fffbda;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  color: var(--pin-color);
+  background:
+    radial-gradient(closest-side, #20211d 82%, transparent 86%),
+    conic-gradient(var(--pin-color) var(--share), #55584a 0);
+  font: 580 clamp(8px, calc(26cqw / var(--units)), 18px) / 1 var(--display);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.tryHintPin.tryPick {
+  --pin-color: #d3f67b;
+  box-shadow: 0 0 0 1.5px var(--pin-color);
+}
+#tryBoard button:is(:hover, :focus-visible) .tryHintPin {
+  --pin-color: white;
+  box-shadow: 0 0 0 2px var(--pin-color);
+}
+#tryOptions {
+  display: grid;
+  width: 100%;
+  margin-top: 9px;
+  max-height: 152px;
+  gap: 2px;
+  overflow-y: auto;
+}
+#tryOptions button {
+  background: linear-gradient(90deg, #dce7a4 var(--share), #33332109 var(--share));
+  justify-content: space-between;
+  text-align: left;
+  white-space: normal;
+  min-height: 36px;
+}
+#tryOptions b {
+  font: var(--mono);
+}
+#tryOptions button:is(:focus-visible, :hover) {
+  border-color: var(--ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tryHintPin {
+    animation: tryHintIn 0.22s calc(0.035s * var(--rank)) cubic-bezier(0.23, 0.94, 0.33, 1.3) both;
+  }
+}
+@keyframes tryHintIn {
+  from {
+    opacity: 0;
+    transform: scale(0.66);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (max-width: 680px) {
+  #tryOptions {
+    max-height: 95px;
+    margin-top: 2px;
+    grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  }
+  #tryOptions button {
+    min-height: 44px;
+  }
+}
+.tryActions button.link#tryReturn {
+  color: var(--muted);
+  background: none;
+  min-height: 32px;
+}
+@media (max-width: 680px) {
+  #tryRules:has(#tryModel:not([hidden])) #tryBoard .tryFace {
+    width: min(100%, calc(max(160px, 91dvh - 355px) * var(--ratio)), calc(98px * var(--units)));
+  }
+}
+
+/* The rules check marks one move and one immediate reply. Shapes double
+   as a key where the board and incoming player's colors coincide. */
+#tryScan {
+  grid-column: 1/-1;
+  gap: 7px;
+  min-height: 40px;
+  font-size: 14px;
+}
+#tryScan[aria-expanded="true"] {
+  background: #fff1cf;
+  border-color: #bc8b2e;
+}
+.tryActions[aria-busy] #tryScan {
+  cursor: progress;
+  opacity: 0.72;
+}
+#tryRules .replyPin {
+  position: absolute;
+  pointer-events: none;
+  inset: 10%;
+  background: #132a29;
+  color: #86efc2;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font:
+    620 clamp(10px, calc(44cqw / var(--units)), 24px)/1 Plex,
+    monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  z-index: 1;
+}
+#tryRules .replyPin[data-result="exposed"] {
+  background: #251b11;
+  color: #fed286;
+  box-shadow: inset 0 0 0 1.3px #f4bc68cc;
+}
+#tryRules .replyPin[data-result="loss"] {
+  background: #ffd0c4;
+  color: #ab2a09;
+}
+#tryRules .replyPin[data-result="win"] {
+  background: #d8fa87;
+  color: #243212;
+  box-shadow:
+    inset 0 0 0 2px #eaffba,
+    0 0 0 1.8px #27402b;
+}
+#tryRules .replyPin:is([data-result="draw"], [data-result="again"], [data-result="limit"]) {
+  color: var(--ink);
+  background: #e1dfd7;
+}
+#tryRules .tryDial .replyPin {
+  inset: 5%;
+}
+#tryBoard button:is(:hover, :focus-visible) .replyPin {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .replyPin {
+    animation: check-replies 0.23s cubic-bezier(0.15, 0.83, 0.4, 1.3) both;
+    animation-delay: calc(min(var(--rank), 30) * 8ms);
+  }
+  @keyframes check-replies {
+    from {
+      opacity: 0;
+      transform: scale(0.62);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+}
+@media (max-width: 680px) {
+  #tryScan {
+    min-height: 40px;
+  }
+  #tryRules:has(#tryScan:not([hidden])) #tryBoard .tryFace {
+    width: min(100%, calc(max(215px, 91dvh - 386px) * var(--ratio)), calc(98px * var(--units)));
+  }
+}
+
+/* Keep the board within reach while switching between rules and model advice. */
+@media (max-width: 680px) and (max-height: 650px) {
+  #tryRules[open] {
+    max-height: 98dvh;
+  }
+  #tryRules #tryTitle {
+    margin-top: 0;
+    font-size: 23px;
+  }
+  #tryRules .tryActions button {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  #tryRules .tryActions {
+    padding-block: 6px;
+    gap: 5px;
+  }
+  #tryRules .trySide {
+    gap: 3px 8px;
+    padding-block: 6px;
+  }
+  #tryRules .trySide #tryGuide {
+    line-height: 1.28;
+  }
+  #tryRules #tryBoard {
+    padding-block: 8px;
+  }
+  #tryRules #tryBoard .tryFace {
+    width: min(100%, calc(max(204px, 98dvh - 337px) * var(--ratio)), calc(98px * var(--units)));
+  }
+}
+#tryRules .replyPin[data-result="win"] {
+  font-family: Onest, Arial, sans-serif;
+  font-size: clamp(11px, calc(56cqw / var(--units)), 29px);
+}
+
+.tryFoot:has(#tryRevise:not([hidden])) #tryReturn { grid-column: 1; }
+.tryFoot #tryRevise {
+  grid-area: 1/2;
+  min-height: 36px;
+  line-height: 1.15;
+  white-space: normal;
+  padding: 6px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.tryFoot #tryRevise:hover { background: var(--red); }
+.tryFoot:has(#tryRevise:not([hidden])) #tryRecord {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+.tryFoot:has(#tryRevise:not([hidden])) #tryRecord summary { width: auto; }
+
+.tryActions:has(#tryRecorded:not([hidden])) #tryScan { grid-column: 1; }
+#tryRecorded {
+  gap: 6px;
+  min-height: 40px;
+  font-size: 14px;
+  padding-inline: 5px;
+  white-space: normal;
+  line-height: 1.15;
+}
+#tryRecorded svg { flex: 0 0 15px; color: var(--red); }
+#tryRecorded:hover svg { color: inherit; }
+.tryFoot:has(#tryRevise:not([hidden])) #tryReturn {
+  padding: 5px;
+  line-height: 1.15;
+  white-space: normal;
+}
+
+/* Preview the recorded destination without advancing the board. */
+#tryRules:has(#tryRecorded:is(:hover, :focus-visible):not([hidden])) .tryRecordedTarget {
+  outline: 3px solid var(--signal);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 6px var(--paper);
+  z-index: 3;
+}
+
+#tryRules .replyPin[data-block] {
+  background: #b7f4da;
+  color: #12362d;
+  box-shadow: inset 0 0 0 1.5px #d2fce6, 0 0 0 1.5px #17372b;
+}
+
+/* A designer can pause between approving the build and starting self-play. */
+#experiment[data-phase="ready"] :is(.tabs, #training, #deck, .viewerHead, #footnote) {
+  display: none;
+}
+#experiment[data-phase="ready"] #deviceStatus :is(.led, #hardware, #shortDevice) {
+  display: none;
+}
+#experiment[data-phase="ready"] #deviceStatus::before {
+  content: "Settings";
+}
+#experiment[data-phase="ready"] #stage {
+  grid-row: 1 / -1;
+  padding: clamp(16px,4vw,48px) 2% 20px;
+}
+#area:has(#checkBoard:not([hidden])) #waiting {
+  display: none;
+}
+#checkBoard {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  align-content: center;
+  gap: clamp(10px,6cqh,38px);
+  width: 100%;
+  height: 100%;
+  color: var(--ink);
+  padding: 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+#checkBoard canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+  filter: drop-shadow(0 5px 0 #111b1c) drop-shadow(0 12px 12px #29140142);
+  transition: transform 280ms var(--ease);
+}
+#checkBoard > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font: 610 16px/1.35 var(--display);
+}
+#checkBoard > span::before {
+  content: "";
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent var(--signal);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #checkBoard:hover canvas { transform: translateY(-4px) scale(1.01); }
+}
+#checkBuild {
+  padding: clamp(20px,7vh,100px) 0 12px;
+}
+#checkPosition {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--mono);
+  text-transform: uppercase;
+}
+#checkPosition::before {
+  content: "";
+  background: var(--signal);
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+}
+#checkTitle {
+  margin: 18px 0 10px;
+  font: 700 clamp(38px, 3.8vw, 66px)/.99 var(--display);
+  letter-spacing: -.068em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#checkDifference {
+  margin: 0 0 22px;
+  font-size: 17px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#checkBuild :is(#checkPlay, #checkRetry, #checkEdit) {
+  min-height: 44px;
+  font-size: 15px;
+}
+#checkBuild :is(#checkPlay, #checkRetry) {
+  margin-right: 8px;
+  padding-inline: 14px;
+  border: 1px solid var(--fine);
+}
+#checkBuild :is(#checkPlay, #checkRetry):enabled:hover {
+  border-color: var(--ink);
+}
+#checkBuild #checkEdit { padding-inline: 6px; }
+.checkStart {
+  margin-top: 40px;
+  border-top: 1px solid var(--fine);
+  padding-top: 24px;
+}
+.checkStart label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 620;
+}
+#checkPlan {
+  padding: 10px 32px 10px 10px;
+  background-color: #fffef9;
+  border: 1px solid #bdbcae;
+  border-radius: 5px;
+  font-size: 16px;
+}
+#checkStart {
+  margin-top: 14px;
+  font-size: 17px;
+  min-height: 48px;
+}
+#checkBudget {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+@media (max-width: 860px) {
+  #experiment[data-phase="ready"] #viewer:has(#waiting:not([hidden])) {
+    height: clamp(182px, 39dvh, 360px);
+    min-height: clamp(182px, 39dvh, 360px);
+  }
+  #checkBoard > span { display: none; }
+  #checkBoard { grid-template-rows: minmax(0,1fr); gap: 0; }
+  #checkBuild { padding-top: 12px; }
+  #checkTitle { margin-top: 10px; }
+  #checkDifference { font-size: 16px; margin-bottom: 12px; }
+  #checkBuild :is(#checkPlay, #checkRetry, #checkEdit) { font-size: 14px; }
+  .checkStart { margin-top: 14px; padding-top: 14px; }
+}
+
+#tryRules[data-game="chess"] {
+  --p1: #fff9e8;
+  --p2: #25241e;
+}
+.chessTrial {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: min(100%, 64dvh);
+  container-type: inline-size;
+  background: #373832;
+  padding: 2%;
+  border-radius: 2%;
+  box-shadow: 0 3px #201e19, 0 12px 24px #25180735;
+}
+#tryBoard .chessTrial .square {
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  min-height: 0;
+  min-width: 0;
+  opacity: 1;
+  background: #f3deb4;
+  font: normal 9.4cqw/1 Georgia, serif;
+  color: #24231f;
+}
+#tryBoard .chessTrial .dark { background: #968366; }
+#tryBoard .chessTrial .ivory {
+  color: #fffdf6;
+  -webkit-text-stroke: 0.18cqw #4c4433;
+  text-shadow: 0 0.36cqw 0.24cqw #423623a0;
+}
+.chessTrial [data-rank]::before, .chessTrial [data-file]::after {
+  position: absolute;
+  font: 600 2.3cqw/1 Plex, monospace;
+  color: #312719c2;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.chessTrial [data-rank]::before { content: attr(data-rank); top: 4%; left: 4%; }
+.chessTrial [data-file]::after { content: attr(data-file); bottom: 4%; right: 4%; }
+#tryBoard .chessTrial [aria-pressed="true"] { background: #ffc765; }
+#tryBoard .chessTrial .destination {
+  box-shadow: inset 0 0 0 0.85cqw #1c7055;
+  background-image: radial-gradient(circle, #1c705580 19%, transparent 20%);
+}
+#tryBoard .chessTrial button:hover:enabled { background-color: #eabe77; }
+.chessPromotions:not(:empty) {
+  position: absolute;
+  display: flex;
+  padding: 6px;
+  background: var(--paper);
+  border-radius: 8px;
+  box-shadow: 0 3px 15px #16171860;
+}
+.chessPromotions button { font: 30px Georgia, serif; }
+#tryBoard .trySlot:has(.publicPiece):enabled {
+  box-shadow: inset 0 0 0 2px #f7e9c090;
+}

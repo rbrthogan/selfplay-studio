@@ -1,0 +1,356 @@
+/* The size inspector lives with the selected point on the loss curve. */
+#exploreLearner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 3px;
+  margin-left: auto;
+  min-height: 32px;
+  color: var(--red);
+  font:
+    590 12px/1.26 Onest,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+#exploreLearner:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#exploreLearner svg {
+  width: 17px;
+  height: 17px;
+}
+#exploreLearner:not([hidden]) + #lossGuide {
+  margin-left: 0;
+}
+#info:has(.growthPanel) {
+  width: min(724px, 94vw);
+}
+#contents:has(.growthPanel) {
+  padding: 0;
+}
+.growthPanel {
+  container-type: inline-size;
+}
+.growthHero {
+  background:
+    radial-gradient(ellipse at 75% 80%, #203e49 0%, transparent 70%),
+    radial-gradient(ellipse at 1% 4%, #202e33, transparent 70%), #111e25;
+  color: var(--paper);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  padding: 14px 18px 14px 28px;
+  position: relative;
+  isolation: isolate;
+}
+.growthHero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, #acd7da2e 0.75px, transparent 1px) 7px 4px /14px 14px;
+  mask-image: linear-gradient(to right, transparent 20%, black);
+}
+.growthState {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--mono);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+  color: #d5e0dc;
+}
+.growthState::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--signal);
+  border-radius: 50%;
+}
+.growthTitle {
+  display: block;
+  font: 690 clamp(35px, 8.5cqw, 65px)/1.08 var(--display);
+  letter-spacing: -0.06em;
+  margin-top: 14px;
+  white-space: nowrap;
+}
+.growthCount {
+  font: var(--mono);
+  font-size: 14px;
+  color: #ffad83;
+  margin-top: 3px;
+  letter-spacing: -0.015em;
+}
+.growthMeasures {
+  margin: 20px 0 0;
+  max-width: 279px;
+  font-size: 14px;
+}
+.growthMeasures div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-top: 1px solid #d5efea36;
+}
+.growthMeasures dt {
+  color: #cedad8;
+}
+.growthMeasures dd {
+  margin: 0;
+  font: var(--mono);
+  font-size: 14px;
+  color: #fff9ee;
+}
+#contents button.growthView {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  justify-items: center;
+  gap: 2px;
+  padding: 0 0 6px;
+  color: #d6e1dd;
+  background: none;
+  border: 0;
+  font-size: 12px;
+  font-weight: 540;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+button.growthView span {
+  border-bottom: 1px dashed #c3dbd28f;
+}
+#contents button.growthView:hover,
+button.growthView:focus-visible {
+  background: transparent;
+  color: white;
+}
+button.growthView:focus-visible {
+  outline-color: #ffb096;
+}
+.growthView canvas {
+  width: 100%;
+  max-width: 336px;
+  min-width: 0;
+  height: auto;
+  display: block;
+}
+.growthStrip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid var(--fine);
+}
+#contents .growthStrip button {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  padding: 17px 0;
+  font-size: 14px;
+  line-height: 1.25;
+  color: var(--muted);
+  font-weight: 580;
+  letter-spacing: -0.025em;
+}
+#contents .growthStrip button + button {
+  border-left: 1px solid var(--fine);
+}
+#contents .growthStrip button[data-trained="true"] {
+  color: var(--ink);
+}
+.growthStrip button[data-trained="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  background: var(--signal);
+}
+.growthStrip button:not([aria-checked="true"]):hover {
+  background: #e2e1d9;
+}
+#contents .growthStrip button[aria-checked="true"] {
+  color: #fffdf2;
+  background: var(--ink);
+}
+.growthStrip button:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+.growthKey {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 27px 0;
+  font: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.growthKey span:first-child {
+  color: var(--red);
+}
+.growthKey span:last-child {
+  text-align: right;
+}
+.growthReadout {
+  margin: 19px 27px 15px;
+}
+#contents .growthReadout h3 {
+  font: 650 clamp(19px, 3.8cqw, 27px)/1.15 var(--display);
+  letter-spacing: -0.045em;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+#contents .growthReadout p,
+#contents .growthHelp {
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  margin: 0;
+}
+#contents .growthHelp {
+  margin: 0 27px 21px;
+  padding-top: 13px;
+  border-top: 1px solid var(--fine);
+  color: var(--muted);
+  font-size: 13px;
+}
+@container (max-width:542px) {
+  .growthHero {
+    padding: 17px 11px 17px 18px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .growthState {
+    font-size: 10px;
+    gap: 5px;
+  }
+  .growthTitle {
+    font-size: 9.6cqw;
+    margin-top: 10px;
+  }
+  .growthCount,
+  .growthMeasures dd {
+    font-size: 12px;
+  }
+  .growthMeasures {
+    font-size: 12px;
+    margin-top: 14px;
+  }
+  .growthMeasures div {
+    padding: 5px 0;
+  }
+  .growthKey,
+  .growthReadout,
+  #contents .growthHelp {
+    margin-inline: 17px;
+  }
+  #contents .growthStrip button {
+    font-size: 13px;
+  }
+  .growthKey {
+    font-size: 11px;
+  }
+  .growthReadout {
+    margin-top: 14px;
+  }
+}
+@container (max-width:428px) {
+  .growthStrip button span {
+    font-size: 0;
+  }
+  .growthStrip button span::after {
+    content: attr(data-short);
+    font-size: 12px;
+  }
+  #contents .growthStrip button {
+    padding-block: 14px;
+  }
+  .growthHero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 19px 15px 15px;
+  }
+  .growthDetails {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 8px;
+    align-items: baseline;
+  }
+  .growthState {
+    grid-column: 1/-1;
+  }
+  .growthTitle {
+    margin: 7px 0 0;
+    font-size: 10cqw;
+  }
+  .growthCount {
+    text-align: right;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .growthMeasures {
+    grid-column: 1/-1;
+    max-width: none;
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0 10px;
+    justify-content: space-between;
+    margin-top: 11px;
+    border-top: 1px solid #d5efea36;
+  }
+  .growthMeasures div {
+    display: flex;
+    flex-direction: column-reverse;
+    border: 0;
+    padding: 8px 0 0;
+  }
+  .growthMeasures dt {
+    font-size: 11px;
+  }
+  .growthMeasures dd {
+    font-size: 14px;
+  }
+  .growthView canvas {
+    width: 220px;
+  }
+  #contents button.growthView {
+    max-height: 203px;
+    padding-bottom: 0;
+  }
+  .growthKey {
+    font-size: 10px;
+    margin-top: 13px;
+  }
+  .growthReadout {
+    margin: 12px 15px;
+  }
+  #contents .growthHelp {
+    font-size: 12px;
+    margin: 0 15px 16px;
+  }
+}
+
+.growthState[data-planned="true"]::before {
+  background: transparent;
+  outline: 1.5px solid #d5e0dc;
+  outline-offset: -1px;
+}
+@media (max-width: 385px) {
+  #info:has(.growthPanel) .dialogHead h2 {
+    font-size: 23px;
+  }
+}
+@container (min-width:429px) {
+  .growthDetails {
+    padding-right: 12px;
+  }
+}
+@media (forced-colors: active) {
+  .growthStrip button[aria-checked="true"] {
+    outline: 3px solid Highlight;
+    outline-offset: -4px;
+  }
+}

@@ -1,0 +1,72 @@
+const video = document.querySelector("video");
+const play = document.querySelector(".play");
+const chapters = [...document.querySelectorAll(".chapters a")];
+const startTime = (link) => Number(link.hash.split("=")[1]);
+
+function showControls() {
+  video.controls = true;
+  play.hidden = true;
+  document.querySelector(".screen").classList.remove("ready");
+}
+
+function highlightChapter() {
+  const active = chapters.filter((link) => startTime(link) <= video.currentTime).pop();
+  for (const link of chapters) {
+    if (link === active && !video.ended) link.setAttribute("aria-current", "time");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+async function start(seconds) {
+  showControls();
+  try {
+    video.currentTime = seconds;
+    await video.play();
+  } catch (error) {
+    if (error.name !== "AbortError") document.querySelector("#fallback").hidden = false;
+  }
+}
+
+if (video.canPlayType("video/mp4")) {
+  video.controls = false;
+  play.hidden = false;
+  const screen = document.querySelector(".screen");
+  screen.classList.add("ready");
+  screen.addEventListener("click", () => {
+    if (play.hidden) return;
+    start(0);
+    video.focus({ preventScroll: true });
+  });
+  for (const link of chapters) {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      start(startTime(link));
+      if (video.getBoundingClientRect().top < 0) video.scrollIntoView({ block: "center" });
+    });
+  }
+  video.addEventListener("timeupdate", highlightChapter);
+  video.addEventListener("ended", highlightChapter);
+  video.addEventListener("playing", () => {
+    showControls();
+    document.querySelector("#fallback").hidden = true;
+  });
+  video.addEventListener("error", () => {
+    showControls();
+    document.querySelector("#fallback").hidden = false;
+  });
+}
+
+const picker = document.querySelector("fieldset");
+function showTier() {
+  const tier = picker.querySelector(":checked");
+  for (const row of document.querySelectorAll("[data-scores]")) {
+    const score = row.dataset.scores.split(",")[tier.value];
+    row.querySelector("i").style.width = Number(score) * 100 + "%";
+    row.lastElementChild.textContent = score;
+  }
+  document.querySelector("caption").textContent = tier.nextElementSibling.textContent + " model scores";
+}
+picker.hidden = false;
+picker.addEventListener("change", showTier);
+showTier();

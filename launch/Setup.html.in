@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+  <title>Start here · Selfplay Studio</title>
+  <style>
+    /* Onest */
+    :root {
+      background: #f8f7ef;
+      color: #1d1e1b;
+      font: 430 100%/1.45 Onest, "Avenir Next", "Segoe UI", sans-serif;
+      letter-spacing: -.018em;
+      --line: #c8c8bc;
+      --accent: #ff6a36;
+      --gap: clamp(20px, 3.5vw, 46px);
+    }
+    * { box-sizing: border-box }
+    body, ol, figure, p, h1, h2, fieldset { margin: 0 }
+    body { max-width: 77rem; margin-inline: auto; padding: 0 var(--gap) }
+    header, footer, h2, figcaption, li { display: flex; align-items: baseline; gap: 1rem }
+    header, figcaption { justify-content: space-between; align-items: center }
+    header { flex-wrap: wrap; padding-block: 1.15rem; border-bottom: 1px solid var(--line) }
+    header p { display: flex; align-items: center; gap: .55rem; font-weight: 720; font-size: 1.2rem }
+    a { color: #992807; text-underline-offset: .2em; font-weight: 620 }
+    a:hover, summary:hover { color: #bb3810 }
+    details { margin-top: .5rem; font-size: .94rem }
+    summary { cursor: pointer; color: #992807; font-weight: 620; padding-block: .2rem }
+    summary:focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+    details p { padding-bottom: .35rem }
+    details code {
+      font: 520 .9em/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace;
+      background: #e8e7dc; padding: .12em .25em; user-select: all; text-wrap: balance;
+    }
+    @media (min-width: 54.01rem) {
+      main:has(details[open]) figure { position: sticky; top: 1.25rem; align-self: start }
+    }
+    a:focus-visible, label:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 4px }
+    header a { color: inherit; font-size: .88rem }
+    main { display: grid; grid-template-columns: 1.12fr 1fr; gap: var(--gap); padding-block: 2rem }
+    section, figure { min-width: 0 }
+    h1 { font-size: clamp(2.15rem, 4.7vw, 3.7rem); font-weight: 690; letter-spacing: -.055em; line-height: 1.03 }
+    h1 span { color: #f34718 }
+    ol { padding: .5rem 0 0; counter-reset: step }
+    li { counter-increment: step; margin-top: 1.3rem }
+    li::before {
+      content: counter(step, decimal-leading-zero);
+      color: #a4300f;
+      font-size: .9rem;
+      font-weight: 720;
+      font-variant-numeric: tabular-nums;
+    }
+    h2 { font-size: 1.2rem; line-height: 1.3; letter-spacing: -.035em; font-weight: 690 }
+    li div { flex: 1; min-width: 0 }
+    li p, footer p { margin-top: .23rem; color: #494943; text-wrap: pretty }
+    strong { color: #1d1e1b; font-weight: 650 }
+    table { text-align: left; width: 100%; border-collapse: collapse; margin-block: .6rem; font-size: .92rem }
+    th, td { padding: .35rem 0; border-block: 1px solid var(--line) }
+    th { font-weight: 520; padding-right: .55rem }
+    td { text-align: right }
+    code { font: 620 .91em/1.35 Onest, "Segoe UI", sans-serif; color: #1d1e1b; overflow-wrap: anywhere }
+    p code { display: inline-block; max-width: 100% }
+    td code { font-size: 1em }
+    figure {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #16272b;
+      color: #faf4db;
+      padding: clamp(20px, 2.45vw, 32px);
+      text-align: center;
+    }
+    figcaption { font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #d3bd8b }
+    figure svg { display: block; width: min(100%, 24rem); margin: .72rem auto; overflow: visible }
+    .ray { transition: opacity .27s ease-out }
+    fieldset { padding: 0; border: 0; min-width: 0 }
+    legend { margin: 0 auto .65rem; font-size: .96rem }
+    .rules { display: flex; justify-content: center; gap: .48rem }
+    label {
+      position: relative; display: grid; place-items: center; min-height: 44px;
+      padding: .38rem 1.25rem; font-size: .96rem; font-weight: 610; border-radius: 4px;
+      border: 1px solid #718183; cursor: pointer;
+    }
+    label:hover { border-color: #faf4db }
+    input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+    label:has(:checked) { border-color: var(--accent); background: var(--accent); color: #17272b }
+    label:has(:focus-visible) { outline-color: #faf4db }
+    .result { margin-top: 1.05rem; font-size: 1.8rem; font-weight: 650; letter-spacing: -.045em }
+    figure p:last-child { color: #d6ddd9; font-size: .96rem }
+    .second, main:has(#two:checked) .first { display: none }
+    main:has(#two:checked) .second { display: inline }
+    main:has(#two:checked) .ray { opacity: .18 }
+    footer { border-top: 1px solid var(--line); padding-block: 1rem 2rem; font-size: .9rem; justify-content: space-between }
+    footer a { white-space: nowrap }
+    @media (max-width: 54rem) {
+      body { max-width: 42rem }
+      main { grid-template-columns: 1fr; padding-block: 1.5rem }
+      figure svg { width: min(95%, 19rem) }
+      footer { flex-wrap: wrap }
+    }
+    @media (max-width: 28rem) {
+      header { gap: .45rem }
+      header p { font-size: 1rem; gap: .35rem }
+      header svg { width: 25px }
+      header a { font-size: .8125rem }
+      header span { display: none }
+      li { gap: .65rem }
+      th, td { display: block; text-align: left; border: 0 }
+      th { border-top: 1px solid var(--line); padding-bottom: 0 }
+      td { padding-top: 0 }
+      label { padding-inline: .55rem }
+    }
+    @supports not selector(:has(*)) { fieldset { display: none } }
+    @media (forced-colors: active) { input { position: static; width: auto; height: auto; opacity: 1 } }
+    @media (prefers-reduced-motion: reduce) { .ray { transition: none } }
+  </style>
+</head>
+<body>
+  <header>
+    <p>
+      <svg aria-hidden="true" width="31" viewBox="0 0 42 38">
+        <path d="M22 1H12a10 10 0 0 0 0 20h15a3 3 0 0 1 0 6h-6v8h8a11 11 0 0 0 0-22H13a2 2 0 0 1 0-4h9z" fill="#191a17"/>
+        <circle cx="32.5" cy="5.6" r="5.1" fill="#fb4818"/><circle cx="9" cy="30.6" r="5.1" fill="#fb4818"/>
+      </svg>
+      Selfplay Studio
+    </p>
+    <a href="http://127.0.0.1:8873/" target="_blank" rel="noreferrer">Reconnect<span> to Studio</span> ↗</a>
+  </header>
+  <main>
+    <section>
+      <h1>Your first playtest<span>.</span></h1>
+      <ol>
+        <li><div>
+          <h2>Extract the whole ZIP</h2>
+          <!-- uv:start -->
+          <p><a href="https://docs.astral.sh/uv/getting-started/installation/" target="_blank" rel="noreferrer">Install uv ↗</a> once. It sets up Python and PyTorch for you. This example needs no account or Codex install.</p>
+          <!-- uv:end -->
+        </div></li>
+        <li><div>
+          <h2>Open the launcher</h2>
+          <p>The first download needs internet. Allow a few minutes and several GB.</p>
+          <table aria-label="Launch Studio on your computer">
+            <tr data-os="macos_arm64"><th scope="row">Mac with Apple silicon</th><td><code>Start Studio.command</code></td></tr>
+            <tr data-os="win_amd64"><th scope="row">Windows x64</th><td><code>Start Studio.cmd</code></td></tr>
+            <tr data-os="linux_x86_64"><th scope="row">Linux terminal</th><td><code>sh "Start Studio.command"</code></td></tr>
+          </table>
+          <p>Keep the terminal open. Studio opens in your browser.</p>
+          <details>
+            <summary>GPU setup and troubleshooting</summary>
+            <p>To test first, open a terminal in the extracted folder. This command installs dependencies, checks GPU training and search, then exits.</p>
+            <p data-check="macos_arm64 linux_x86_64 linux_aarch64">
+              <strong>Mac or Linux</strong><br>
+              <code>sh "Start Studio.command" --check-gpu</code>
+            </p>
+            <p data-check="win_amd64">
+              <strong>Windows PowerShell</strong><br>
+              <code>&amp; ".\Start Studio.cmd" --check-gpu</code>
+            </p>
+            <p data-check="macos_arm64">On Apple silicon, use a native Mac terminal. PyTorch includes support for the Apple GPU.</p>
+            <p data-check="win_amd64 linux_x86_64">
+              Automatic detection can select a CPU build. To choose a build yourself, check your driver and
+              <a href="https://pytorch.org/get-started/previous-versions/" target="_blank" rel="noreferrer">PyTorch 2.10.0 builds ↗</a>.
+              Run <strong>one</strong> matching command in the same terminal before the test.
+            </p>
+            <p data-check="win_amd64">
+              <strong>NVIDIA on Windows</strong> · CUDA 12.8<br>
+              <code>$env:UV_TORCH_BACKEND = "cu128"</code>
+            </p>
+            <p data-check="linux_x86_64">
+              <strong>NVIDIA on Linux x86-64</strong> · CUDA 12.8<br>
+              <code>export UV_TORCH_BACKEND=cu128</code>
+            </p>
+            <p data-check="linux_x86_64">
+              <strong>AMD on Linux x86-64</strong> · ROCm 7.1<br>
+              <code>export UV_TORCH_BACKEND=rocm7.1</code>
+            </p>
+            <p>After a successful check, run the same command without <code>--check-gpu</code> in that terminal.</p>
+            <p data-check="win_amd64 linux_x86_64">If you had to choose a build, you can keep it for later launches. Create one empty folder beside the launcher named <code>Studio-GPU-cu128</code>, replacing <code>cu128</code> with the build you tested. Remove that folder to reset. <code>UV_TORCH_BACKEND</code> always takes priority.</p>
+          </details>
+        </div></li>
+        <li><div>
+          <h2>Check your GPU</h2>
+          <p>Click the device name in Studio. Choose <strong>Require a GPU</strong> and <strong>Same as training</strong>. Once <strong>Test devices</strong> passes, select <strong>Apply settings</strong>. If the GPU is unavailable, see the setup tips above.</p>
+        </div></li>
+        <li><div>
+          <h2>Drop in a game</h2>
+          <p>Choose an example below the dial. Drag <code aria-live="polite"><span class="first">orrery-offline.md</span><span class="second">orrery-ii-offline.md</span></code> from <strong>examples</strong> onto the table in Studio. With <strong>Preview</strong> selected, play starts automatically.</p>
+          <p>Or select <strong>New design → Browse all → Orrery<span class="second"> II</span> → Start preview</strong>. Open <strong>Results</strong> to replay a game.</p>
+        </div></li>
+      </ol>
+    </section>
+    <figure>
+      <figcaption>
+        <span>Orrery<span class="second"> II</span></span>
+        <span>Move 05</span>
+      </figcaption>
+      <!-- The shared five-move example in both designs plays 11, 3, 23, 15, 24. -->
+      <svg viewBox="-180 -180 360 360" role="img" aria-labelledby="dial-title">
+        <title id="dial-title">Player 1 has all three stones at one o’clock. Player 2 has two stones at four o’clock.</title>
+        <defs>
+          <g id="track" fill="#253f43" stroke="#708689">
+            <path d="M0 -155V-166 M0 -133V-56" stroke="#7b785f" />
+            <circle cy="-132" r="10"/><circle cy="-94" r="10"/><circle cy="-56" r="10"/>
+          </g>
+          <g id="quadrant">
+            <use href="#track"/><use href="#track" transform="rotate(30)"/><use href="#track" transform="rotate(60)"/>
+          </g>
+          <g id="first" fill="#101819">
+            <circle cy="1" r="12.5" stroke="#d7bb7f"/><circle cy="-1" r="11.5" fill="#161819"/>
+            <path d="M-8 -6Q-3 -13 5 -9" fill="none" stroke="#85877b" stroke-width="1.5"/>
+          </g>
+          <g id="second" fill="#f3e7c9">
+            <circle cy="1" r="12.5" fill="#ad9568"/><circle cy="-1" r="11.5"/>
+            <path d="M-8 -6Q-3 -13 5 -9" fill="none" stroke="#fff9ed" stroke-width="2"/>
+          </g>
+        </defs>
+        <g fill="none" stroke="#a08e61">
+          <circle r="175" stroke-width="1.5" fill="#192d31"/><circle r="171" stroke="#625e4f"/>
+          <circle r="160" stroke-dasharray="1 3" pathLength="240" stroke-width="4" transform="rotate(2.25)"/>
+          <circle r="132"/><circle r="94"/><circle r="56"/>
+          <circle r="18" stroke="#665f4e"/><circle r="8" fill="#be9b57"/>
+          <path d="M-4 4L4 -4" stroke="#6b5433" stroke-width="2"/>
+        </g>
+        <use href="#quadrant"/><use href="#quadrant" transform="rotate(90)"/>
+        <use href="#quadrant" transform="rotate(180)"/><use href="#quadrant" transform="rotate(270)"/>
+        <g transform="rotate(30)">
+          <g class="ray" stroke="#ff733c" fill="none">
+            <path d="M0 -155V-38" stroke-width="3"/>
+            <g stroke-width="2.5">
+              <circle cy="-132" r="15"/><circle cy="-94" r="15"/><circle cy="-56" r="15"/>
+            </g>
+          </g>
+          <use href="#first" y="-132"/><use href="#first" y="-94"/><use href="#first" y="-56"/>
+        </g>
+        <g transform="rotate(120)"><use href="#second" y="-132"/><use href="#second" y="-94"/></g>
+        <path d="M-5 -167H5L0 -157Z" fill="#e0c58e"/>
+      </svg>
+      <fieldset>
+        <legend>Which game would you like to try?</legend>
+        <div class="rules">
+          <label><input id="one" type="radio" name="rule" checked>Orrery</label>
+          <label><input id="two" type="radio" name="rule">Orrery II</label>
+        </div>
+      </fieldset>
+      <div aria-live="polite">
+        <p class="result"><span class="first">Player 1 wins.</span><span class="second">Play continues.</span></p>
+        <p><span class="first">Three dark stones line up at one o’clock.</span><span class="second">To win, line up three stones at two different hours at once.</span></p>
+      </div>
+    </figure>
+  </main>
+  <footer>
+    <p><strong>Your own design?</strong> Drop your Markdown file. Connect an eligible ChatGPT plan and approve the build, or use <strong>Copy prompt</strong> with your coding agent and bring the reply back with <strong>Paste code</strong>.</p>
+    <a href="Studio.md">Studio &amp; API guide ↗</a>
+  </footer>
+</body>
+</html>

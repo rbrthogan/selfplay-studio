@@ -1,0 +1,28 @@
+# Tier: Large — complex games (Checkers/Go-light scale)
+#
+# This is a PARTIAL template — it documents the tier-specific knobs only.
+# Game-specific fields (game, max_moves_per_game, dirichlet_alpha, …) are
+# filled in by `selfplay sweep` / `build_tier_config()`.
+# Target games: Checkers (full), Hex 11×11, Amazons 6×6.
+
+[model]
+residual_blocks = 12
+channels = 192
+value_hidden_size = 384
+policy_hidden_size = 384
+
+[mcts]
+simulations = 300
+
+[self_play]
+games_per_iteration = 28
+replay_buffer_size = 75000
+
+[training]
+batch_size = 384
+epochs_per_iteration = 14
+learning_rate = 0.00075
+steps_per_epoch = 192
+
+[evaluation]
+games_per_iteration = 28

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SelfPlay Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/styles.css?v=dashboard-command-center" />
+  </head>
+  <body>
+    <div class="backdrop"></div>
+    <div class="app-shell">
+      <aside class="sidebar panel">
+        <div class="sidebar-head">
+          <a class="eyebrow" href="/">← Selfplay Studio</a>
+          <h1>SelfPlay Dashboard</h1>
+          <p class="sidebar-copy">
+            Runs, checkpoints, metrics, and replayable games for a growing game and agent library.
+          </p>
+        </div>
+        <div class="view-toggle" role="group" aria-label="Application view">
+          <button class="view-toggle-button active" data-view-toggle="launch">Training</button>
+          <button class="view-toggle-button" data-view-toggle="dashboard">Dashboard</button>
+          <button class="view-toggle-button" data-view-toggle="arcade">Arcade</button>
+        </div>
+        <button id="refresh-button" class="refresh-button">Refresh Workspace</button>
+        <div id="run-catalog-section" class="sidebar-section">
+          <p class="eyebrow">Run Catalog</p>
+          <div id="run-list" class="run-list"></div>
+        </div>
+        <div id="arcade-catalog-section" class="sidebar-section is-hidden">
+          <p class="eyebrow">Game Library</p>
+          <div id="arcade-game-list" class="run-list"></div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="hero panel">
+          <div>
+            <p class="eyebrow">Run Overview</p>
+            <h2 id="run-title">Training Console</h2>
+            <p id="run-subtitle" class="hero-copy">
+              Choose a preset, launch a run, then inspect self-play, training, and baseline checks without leaving this page.
+            </p>
+          </div>
+          <div id="status-pill" class="status-pill">idle</div>
+        </section>
+
+        <section id="launcher-view" class="view-section">
+          <section class="launcher-layout">
+            <div class="panel launcher-panel">
+              <div class="panel-head">
+                <h3>Launch Training</h3>
+                <p>Start from an existing preset, override the run metadata, and edit the full TOML when you need to.</p>
+              </div>
+              <div class="training-preset-bar">
+                <label class="game-filter" for="training-preset-select">
+                  <span>Preset</span>
+                  <select id="training-preset-select" class="game-filter-select"></select>
+                </label>
+                <div class="preset-actions">
+                  <button id="preset-update-btn" class="preset-btn" title="Update current preset">Update</button>
+                  <button id="preset-save-as-btn" class="preset-btn" title="Save as new preset">Save As...</button>
+                  <button id="preset-duplicate-btn" class="preset-btn" title="Duplicate current config">Duplicate</button>
+                  <button id="preset-delete-btn" class="preset-btn preset-btn-danger" title="Delete current preset">Delete</button>
+                </div>
+              </div>
+
+              <div id="preset-save-panel" class="preset-save-panel is-hidden">
+                <input id="preset-save-name" type="text" placeholder="New preset name..." class="training-input" />
+                <button id="preset-confirm-save-btn" class="refresh-button">Save</button>
+                <button id="preset-cancel-save-btn" class="preset-btn">Cancel</button>
+              </div>
+
+              <div class="training-meta-grid">
+                <label class="game-filter" for="training-experiment-name">
+                  <span>Experiment Name</span>
+                  <input id="training-experiment-name" class="training-input" type="text" />
+                </label>
+                <label class="game-filter" for="training-checkpoint-dir">
+                  <span>Checkpoint Dir</span>
+                  <input id="training-checkpoint-dir" class="training-input" type="text" />
+                </label>
+                <label class="game-filter training-meta-resume" for="training-resume-checkpoint">
+                  <span>Resume Checkpoint</span>
+                  <input
+                    id="training-resume-checkpoint"
+                    class="training-input"
+                    type="text"
+                    placeholder="Optional path to a .pt checkpoint file"
+                  />
+                </label>
+              </div>
+
+              <div id="training-config-form" class="config-form-container">
+                <!-- Form fields will be rendered here by app.js -->
+              </div>
+
+              <details class="advanced-config-disclosure">
+                <summary class="replay-aside-label">Raw TOML Editor</summary>
+                <div class="training-editor-block">
+                  <textarea id="training-config-editor" class="training-editor" spellcheck="false"></textarea>
+                </div>
+              </details>
+
+              <div class="play-button-row">
+                <button id="training-launch-button" class="refresh-button play-primary-button">
+                  Launch Training Job
+                </button>
+              </div>
+              <div id="training-form-message" class="move-meta">
+                Launch metadata overrides the editor for experiment name and output paths.
+              </div>
+            </div>
+
+            <div class="panel job-panel">
+              <div class="panel-head">
+                <h3>Training Jobs</h3>
+                <p>Live subprocess status and recent log output for launches started from this app.</p>
+              </div>
+              <div id="training-job-summary" class="game-filter-summary">
+                No training jobs launched from this app yet.
+              </div>
+              <div id="training-job-list" class="job-list">
+                <div class="empty-state">Launch a run to track it here.</div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section id="arcade-view" class="view-section is-hidden">
+          <section class="arcade-layout">
+            <div class="panel arcade-setup-panel">
+              <div class="panel-head arcade-panel-head">
+                <div>
+                  <p class="eyebrow">Playable Lab</p>
+                  <h3 id="arcade-game-title">Choose a game</h3>
+                  <p id="arcade-game-copy">
+                    Pick a title from the library, load the latest trained bot, and play it in-browser.
+                  </p>
+                </div>
+                <div id="arcade-game-meta" class="status-chip-row arcade-game-meta"></div>
+              </div>
+              <div class="play-form">
+                <label class="game-filter" for="arcade-bot-select">
+                  <span>Bot</span>
+                  <select id="arcade-bot-select" class="game-filter-select"></select>
+                </label>
+                <label class="game-filter" for="arcade-human-side-select">
+                  <span>Human Side</span>
+                  <select id="arcade-human-side-select" class="game-filter-select"></select>
+                </label>
+                <div class="play-button-row">
+                  <button id="arcade-start-button" class="refresh-button play-primary-button">Start Game</button>
+                  <button id="arcade-reset-button" class="ghost-button" disabled>Reset Position</button>
+                </div>
+              </div>
+              <div class="arcade-callout">
+                Server-backed bots for now: the surface is designed so the same UI can later point at browser-side inference.
+              </div>
+              <div id="arcade-session-summary" class="game-filter-summary play-session-summary">
+                Choose a game with an available bot to begin.
+              </div>
+              <div id="arcade-last-model" class="move-meta play-last-model"></div>
+              <div id="arcade-action-list" class="play-action-list">
+                <div class="empty-state">Start a game to see legal moves here.</div>
+              </div>
+            </div>
+
+            <div class="panel arcade-session-panel">
+              <div class="panel-head">
+                <h3>Live Board</h3>
+                <p id="arcade-status-label">Choose a game to begin.</p>
+              </div>
+              <div id="arcade-side-summary" class="role-strip role-strip-compact"></div>
+              <div id="arcade-board" class="replay-board">
+                <div class="empty-state">No live game started.</div>
+              </div>
+              <div id="arcade-status-meta" class="move-meta play-status-meta"></div>
+            </div>
+          </section>
+        </section>
+
+        <section id="dashboard-view" class="view-section is-hidden">
+          <section id="dashboard-command-center" class="dashboard-block dashboard-block-full dashboard-command-center"></section>
+
+          <section class="dashboard-block dashboard-block-summary">
+            <div class="section-kicker-row">
+              <p class="section-kicker" aria-hidden="true">Run Signal</p>
+              <button id="use-run-config-btn" class="ghost-button is-hidden">Open in Training</button>
+            </div>
+            <section id="summary-grid" class="summary-grid"></section>
+          </section>
+          <section class="dashboard-block dashboard-block-insight">
+            <p class="section-kicker" aria-hidden="true">Interpretation</p>
+            <section id="insight-grid" class="insight-grid"></section>
+          </section>
+
+          <section id="curriculum-block" class="dashboard-block dashboard-block-full" hidden>
+            <p class="section-kicker" aria-hidden="true">Curriculum</p>
+            <section class="panel curriculum-panel">
+              <div class="panel-head">
+                <h3>Controller State</h3>
+                <p>Stage-local promotion and stop logic, separate from the sparse evaluation stream.</p>
+              </div>
+              <div id="curriculum-status" class="curriculum-status-grid"></div>
+              <div id="curriculum-decisions" class="curriculum-decision-list"></div>
+            </section>
+          </section>
+
+          <section class="dashboard-block dashboard-block-full">
+            <p class="section-kicker" aria-hidden="true">Baselines</p>
+            <section class="panel metric-section evaluation-panel">
+              <div class="panel-head">
+                <h3>Evaluation</h3>
+                <p>Sparse baseline checks against fixed anchors and lagged checkpoints.</p>
+              </div>
+              <div id="evaluation-metrics" class="evaluation-grid"></div>
+            </section>
+          </section>
+
+          <section class="dashboard-block dashboard-block-full">
+            <p class="section-kicker" aria-hidden="true">Trendlines</p>
+            <section class="telemetry-layout">
+              <div class="panel metric-section">
+                <div class="panel-head">
+                  <h3>Self-Play</h3>
+                  <p>Pressure, resolution, and search shape.</p>
+                </div>
+                <div id="self-play-metrics" class="metric-card-grid"></div>
+              </div>
+
+              <div class="panel metric-section">
+                <div class="panel-head">
+                  <h3>Training</h3>
+                  <p>Losses and replay quality at a glance.</p>
+                </div>
+                <div id="training-metrics" class="metric-card-grid"></div>
+              </div>
+            </section>
+          </section>
+
+          <section class="dashboard-block dashboard-block-full">
+            <p class="section-kicker" aria-hidden="true">Inspection</p>
+            <section class="games-layout">
+              <div class="panel games-panel">
+                <div class="panel-head">
+                  <h3>Recorded Games</h3>
+                  <p>Newest first, scoped by generation.</p>
+                </div>
+                <div class="games-toolbar">
+                  <label class="game-filter" for="game-generation-filter">
+                    <span>Generation</span>
+                    <select id="game-generation-filter" class="game-filter-select"></select>
+                  </label>
+                  <div id="game-filter-summary" class="game-filter-summary"></div>
+                </div>
+                <div id="game-list" class="game-list"></div>
+              </div>
+
+              <div class="panel replay-panel">
+                <div class="panel-head">
+                  <h3>Replay Viewer</h3>
+                  <p id="replay-label">Choose a game to inspect move-by-move.</p>
+                </div>
+                <div class="replay-controls">
+                  <button id="prev-move" class="ghost-button">Prev</button>
+                  <button id="next-move" class="ghost-button">Next</button>
+                </div>
+                <div id="replay-participants" class="role-strip"></div>
+                <div id="replay-board" class="replay-board">
+                  <div class="empty-state">No game loaded.</div>
+                </div>
+                <section class="replay-trend" aria-labelledby="replay-value-summary">
+                  <div class="replay-trend-head">
+                    <div>
+                      <div class="replay-aside-label">Root Value Timeline</div>
+                      <p id="replay-value-summary" class="trend-caption">
+                        Step through a game to trace search value over time.
+                      </p>
+                    </div>
+                    <div id="replay-value-legend" class="outcome-legend"></div>
+                  </div>
+                  <div id="replay-value-chart-container">
+                    <div class="empty-state">No value history loaded.</div>
+                  </div>
+                </section>
+                <div id="move-meta" class="move-meta"></div>
+              </div>
+            </section>
+          </section>
+
+          <section class="dashboard-block dashboard-block-full">
+            <p class="section-kicker" aria-hidden="true">Interactive Probe</p>
+            <section class="play-layout">
+              <div class="panel play-setup-panel">
+                <div class="panel-head">
+                  <h3>Play Against Model</h3>
+                  <p>Load a checkpoint, choose a side, and play in-browser.</p>
+                </div>
+                <div class="play-form">
+                  <label class="game-filter" for="play-checkpoint-select">
+                    <span>Checkpoint</span>
+                    <select id="play-checkpoint-select" class="game-filter-select"></select>
+                  </label>
+                  <label class="game-filter" for="play-human-side-select">
+                    <span>Human Side</span>
+                    <select id="play-human-side-select" class="game-filter-select"></select>
+                  </label>
+                  <div class="play-button-row">
+                    <button id="play-start-button" class="refresh-button play-primary-button">Start New Game</button>
+                    <button id="play-reset-button" class="ghost-button" disabled>Reset Position</button>
+                  </div>
+                </div>
+                <div id="play-session-summary" class="game-filter-summary play-session-summary">
+                  Select a run to enable live play.
+                </div>
+                <div id="play-last-model" class="move-meta play-last-model"></div>
+                <div id="play-action-list" class="play-action-list">
+                  <div class="empty-state">Start a game to see legal moves here.</div>
+                </div>
+              </div>
+
+              <div class="panel play-session-panel">
+                <div class="panel-head">
+                  <h3>Live Board</h3>
+                  <p id="play-status-label">Choose a checkpoint to begin.</p>
+                </div>
+                <div id="play-side-summary" class="role-strip role-strip-compact"></div>
+                <div id="play-board" class="replay-board">
+                  <div class="empty-state">No live game started.</div>
+                </div>
+                <div id="play-status-meta" class="move-meta play-status-meta"></div>
+              </div>
+            </section>
+          </section>
+
+          <section class="dashboard-block dashboard-block-full">
+            <p class="section-kicker" aria-hidden="true">Raw Ledger</p>
+            <section class="panel ledger-panel">
+              <div class="panel-head">
+                <h3>Iteration Ledger</h3>
+                <p>Raw per-iteration values when you need to sanity check the run.</p>
+              </div>
+              <div class="ledger-scroll">
+                <table id="iteration-table" class="iteration-table"></table>
+              </div>
+            </section>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/apexcharts.min.js"></script>
+    <script type="module" src="/static/app.js?v=dashboard-command-center"></script>
+  </body>
+</html>

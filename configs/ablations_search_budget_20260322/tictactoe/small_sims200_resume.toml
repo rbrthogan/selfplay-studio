@@ -1,0 +1,84 @@
+experiment_name = "tictactoe-small_sims200_resume"
+seed = 7
+game = "tictactoe"
+run_notes = [ "Tier sweep: tictactoe @ Small.", "Probe: BF=5.6  GL=7.7  log10SS=5.7", "Replay: ~24 iterations  (3,072 positions), 1.25 passes/iter", "Estimated positions/iteration: ~123  with 30 training steps/iter", "Search workers: 4.", "Search-budget ablation from completed tictactoe/small checkpoint.", "Model fixed at Small; resumed from iter 500 with 200 MCTS sims.",]
+
+[mcts]
+simulations = 200
+c_puct = 1.25
+dirichlet_alpha = 1.7969
+dirichlet_epsilon = 0.25
+root_temperature = 1.0
+temperature_drop_move = 6
+
+[self_play]
+games_per_iteration = 16
+max_moves_per_game = 20
+explore_until_move = 6
+sample_move_cutoff = 6
+workers = 4
+device = "auto"
+replay_buffer_size = 3072
+keep_game_records = true
+record_root_visits = true
+
+[training]
+iterations = 600
+epochs_per_iteration = 1
+batch_size = 128
+learning_rate = 0.002
+weight_decay = 0.0001
+gradient_clip_norm = 1.0
+value_loss_weight = 1.0
+policy_loss_weight = 1.0
+checkpoint_every = 100
+steps_per_epoch = 30
+device = "auto"
+backend = "torch"
+replay_sampling_strategy = "outcome_weighted"
+replay_decisive_sampling_weight = 1.0
+replay_draw_sampling_weight = 0.5
+replay_truncated_sampling_weight = 0.1
+overlap_self_play = true
+transfer_depth_warmup_iterations = 10
+transfer_depth_warmup_start_scale = 0.0001
+
+[evaluation]
+enabled = true
+games_per_iteration = 16
+monitor_games_per_iteration = 8
+device = "auto"
+screen_games_per_iteration = 0
+screen_threshold = 0.5
+screen_min_decisive_games = 2
+full_arena_start_iteration = 1
+temperature = 0.0
+max_moves_per_game = 20
+random_opening_moves = 1
+compare_with_previous = false
+compare_with_random = false
+compare_with_random_interval = 1
+compare_with_bootstrap = false
+compare_with_bootstrap_interval = 20
+compare_with_accepted_lags = [ 10,]
+compare_with_accepted_lag_interval = 10
+promotion_enabled = false
+promotion_strategy = "confidence"
+promotion_confidence_level = 0.95
+promotion_batch_size = 4
+promotion_threshold = 0.55
+promotion_min_decisive_games = 3
+
+[logging]
+root_dir = "runs/ablations_search_budget_20260322/tictactoe/small_sims200_resume"
+jsonl_dir = "logs"
+checkpoint_dir = "checkpoints/ablations_search_budget_20260322/tictactoe/small_sims200_resume"
+tensorboard = true
+flush_every = 1
+
+[model]
+channels = 64
+residual_blocks = 4
+value_hidden_size = 128
+policy_hidden_size = 128
+dropout = 0.0

@@ -1,0 +1,780 @@
+#info:has(.choiceStudy) {
+  width: min(702px, 94vw);
+}
+.choiceStudy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.choiceIntro,
+.choiceMeta,
+.choiceTally,
+.choiceActions,
+.choiceStats,
+.choiceNumbers,
+.choiceTag,
+.choiceName {
+  display: flex;
+  align-items: center;
+}
+.choiceIntro,
+.choiceNumbers {
+  justify-content: space-between;
+}
+.choiceMeta,
+.choiceTally {
+  gap: 8px;
+  font-size: 13px;
+}
+.choiceMeta > span:last-child {
+  padding-left: 12px;
+  border-left: 1px solid var(--fine);
+  margin-left: 3px;
+  color: var(--muted);
+}
+.choiceTally {
+  font: var(--mono);
+  gap: 4px;
+}
+.choiceTally i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #dfded3;
+}
+.choiceTally .hit {
+  background: var(--green);
+}
+.choiceTally .miss {
+  background: var(--signal);
+}
+.choiceTally .current {
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  background: none;
+}
+.choiceTally b {
+  margin-left: 7px;
+  font-weight: 500;
+}
+#info .choiceHeadline {
+  font: 620 clamp(23px, 3vw, 30px)/1.07 var(--display);
+  letter-spacing: -0.043em;
+  text-transform: none;
+  margin: -2px 0 0;
+  text-wrap: balance;
+  outline: none;
+}
+.choiceHeadline span {
+  color: var(--red);
+}
+.choiceHeadline span.match {
+  color: var(--green);
+}
+.choiceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  margin-block: 7px;
+}
+.choiceGrid:has(figure[hidden]) {
+  grid-template-columns: 1fr;
+}
+.choicePosition {
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 145px;
+  margin: 0;
+}
+.choiceMap {
+  width: min(calc(var(--w) * 295px), 100%);
+  position: relative;
+  container-type: inline-size;
+}
+.choiceMap canvas {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 3px 0 #1a130966) drop-shadow(0 9px 10px #38260724);
+}
+.choicePin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  cursor: pointer;
+  font: var(--mono);
+  font-size: clamp(7px, calc(var(--pin) * 45cqw), 16px);
+  color: var(--sun);
+  background: #171512cd;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #fffbee78;
+  transition:
+    box-shadow 0.16s ease,
+    color 0.16s ease;
+  user-select: none;
+}
+.choicePin.wasPlayed {
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+.choicePin.focused {
+  background: var(--signal);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--sun),
+    0 0 0 4px var(--ink);
+  z-index: 1;
+}
+.choiceList {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: minmax(0, 1fr);
+}
+#info .choiceRow {
+  padding: 6px 9px;
+  justify-content: initial;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 48px;
+  gap: 0 9px;
+  white-space: normal;
+  border-color: transparent;
+  text-align: left;
+  font-size: 14px;
+  min-height: 44px;
+}
+#info .choiceRow.focused {
+  background: #e8e7dc;
+}
+.choiceRow:not(:has(.choiceBar)) {
+  border-bottom: 1px solid var(--fine) !important;
+  border-radius: 0;
+}
+.choiceRow.wasPlayed .choiceName,
+.choiceRow.wasPlayed .choicePct,
+.choiceTag,
+.choiceRow.focused .choicePick {
+  color: var(--red);
+}
+.choiceName {
+  gap: 8px;
+  line-height: 1.2;
+  font-weight: 640;
+}
+.choiceName i {
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  background: var(--ink);
+  color: var(--sun);
+  font: var(--mono);
+  letter-spacing: 0;
+  border-radius: 50%;
+  font-size: 11px;
+}
+.choiceTag {
+  gap: 6px;
+  font-size: 11px;
+}
+.choiceTag .yourGuess {
+  color: var(--ink);
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.choicePct,
+.choicePick {
+  grid-column: 3;
+  text-align: right;
+  font-size: 15px;
+  letter-spacing: -0.04em;
+}
+.choicePick {
+  font-size: 12px;
+  color: var(--muted);
+}
+.choiceBar {
+  grid-column: 1/-1;
+  background: #cbcabb9e;
+  height: 4px;
+  margin: 3px 0 4px;
+  position: relative;
+}
+.choiceBar::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  width: max(1px, calc(var(--fraction) * 100%));
+}
+.choiceRow.wasPlayed .choiceBar::before {
+  background: var(--signal);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .choiceBar::before {
+    animation: readShare 0.42s var(--ease);
+    transform-origin: 0 50%;
+  }
+}
+@keyframes readShare {
+  from {
+    transform: scaleX(0);
+  }
+}
+.choiceNumbers,
+.choiceOther,
+.choiceSample {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font: var(--mono);
+  font-size: 11px;
+}
+.choiceOther {
+  padding: 4px 9px;
+}
+.choiceSample {
+  line-height: 1.6;
+}
+.choiceActions {
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.choiceActions .primary {
+  margin-left: auto;
+}
+.choiceStudy .choiceBranch {
+  gap: 4px;
+  white-space: normal;
+  text-align: left;
+}
+.choiceStats {
+  margin-bottom: -6px;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  padding-top: 16px;
+  border-top: 1px solid var(--fine);
+  color: var(--muted);
+  font-size: 13px;
+}
+.choiceStats b {
+  color: var(--ink);
+  font: var(--mono);
+  font-size: 13px;
+}
+.choiceStats b + span {
+  margin-left: auto;
+}
+.choiceNote {
+  color: var(--muted);
+  font-size: 13px;
+}
+.choiceNote summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.choiceNote summary:hover {
+  color: var(--ink);
+}
+.choiceNote p {
+  margin: 8px 0;
+}
+@media (max-width: 630px) {
+  #info:has(.choiceStudy) .dialogBody {
+    padding: 16px;
+  }
+  .choiceStudy {
+    gap: 12px;
+  }
+  .choiceGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin: 0;
+  }
+  .choicePosition {
+    min-height: 0;
+  }
+  .choiceMap {
+    width: min(100%, calc(var(--w) * min(25dvh, 230px)));
+  }
+  .choiceMeta,
+  .choiceTally {
+    font-size: 11px;
+  }
+  .choiceMeta > span:last-child {
+    padding-left: 0;
+    border: 0;
+    margin-left: 0;
+  }
+  .choiceList {
+    gap: 0;
+  }
+  #info .choiceRow {
+    min-height: 40px;
+    padding: 4px 6px;
+  }
+  .choiceRow .choiceNumbers {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 8px;
+  }
+  .choiceTag {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+    padding-bottom: 1px;
+  }
+  .choiceTag:empty {
+    display: none;
+  }
+  .choiceBar {
+    margin: 3px 0 2px;
+    grid-row: 3;
+  }
+  .choiceActions {
+    gap: 4px;
+    justify-content: center;
+  }
+  .choiceActions .primary {
+    width: 100%;
+    order: -1;
+  }
+  .choiceStats {
+    gap: 5px 8px;
+    font-size: 12px;
+  }
+  .choiceStats b {
+    font-size: 12px;
+  }
+}
+@media (max-width: 420px) {
+  .choiceMeta {
+    gap: 5px;
+  }
+  .choiceTally {
+    gap: 3px;
+  }
+  .choiceTally i {
+    width: 7px;
+    height: 7px;
+  }
+  .choiceTally b {
+    margin-left: 4px;
+  }
+  .choiceRow .choiceNumbers {
+    font-size: 10px;
+    display: grid;
+    gap: 1px;
+    text-align: right;
+  }
+  .choiceRow .choicePct {
+    font-size: 14px;
+  }
+  .choiceStats {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .choiceStats b + span {
+    margin-left: 0;
+  }
+}
+@media (max-width: 363px) {
+  .choiceMeta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 6px;
+  }
+  .choiceMeta span:last-child {
+    grid-column: 1/-1;
+  }
+}
+
+#area[data-reading],
+#choices [data-choice] {
+  cursor: pointer;
+}
+#choices [data-choice]:hover {
+  color: var(--red);
+}
+.visitTip {
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
+  min-width: 145px;
+  padding: 9px 13px;
+  border-radius: 7px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 4px;
+  background: var(--ink);
+  border: 1px solid #fff9e040;
+  box-shadow: 0 6px 12px #28201830;
+  color: var(--paper);
+  font-size: 13px;
+}
+.visitTip span {
+  font: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+}
+.visitBadge.reading {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+
+/* Expanded evaluation search. Keep the outlines tappable even with no visits. */
+#info .choiceExpand {
+  margin-left: 9px;
+  min-height: 30px;
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 0;
+  color: var(--red);
+  border-radius: 0;
+}
+.choiceExpand::after {
+  content: "↓";
+  margin-left: 3px;
+}
+.choiceExpand[aria-expanded="true"]::after {
+  content: "↑";
+}
+.allMoves .choiceList {
+  position: relative;
+  align-content: start;
+  overflow-y: auto;
+  grid-auto-rows: 44px;
+  max-height: 352px;
+  gap: 0;
+  scroll-snap-type: y proximity;
+  overscroll-behavior: contain;
+  scrollbar-color: #9c9b8c transparent;
+  scrollbar-width: thin;
+}
+#info .allMoves .choiceRow {
+  grid-template-rows: 1fr 3px;
+  gap: 0 6px;
+  min-height: 0;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr) max-content 40px;
+  padding: 4px 8px 6px;
+  scroll-snap-align: start;
+}
+.allMoves .choiceNumbers {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  gap: 10px;
+}
+.allMoves .choiceTag {
+  display: none;
+}
+.allMoves .choiceBar {
+  grid-row: 2;
+  margin: 0;
+  height: 3px;
+}
+.allMoves .choiceName {
+  gap: 4px;
+  min-width: 0;
+  font-size: 13px;
+}
+.allMoves .choiceName span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.allMoves .choiceRow.wasPlayed .choiceName::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--signal);
+  border-radius: 50%;
+}
+.allMoves .choiceRow:focus-visible {
+  outline-offset: -2px;
+}
+.choiceRow.unvisited .choicePct,
+.choiceRow.unvisited .choiceName {
+  color: var(--muted);
+}
+.choiceRow.unvisited .choiceBar::before {
+  display: none;
+}
+.allMoves .choicePosition {
+  --dot: #fcce5b;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.allMoves .choiceMap {
+  margin-bottom: 8px;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.allMoves .choicePin {
+  background: #1d1b1977;
+  box-shadow: inset 0 0 0 1px #fff9e885;
+}
+.allMoves .choicePin::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 10%;
+  background: var(--dot);
+  border-radius: 50%;
+  transform: scale(var(--size));
+}
+.allMoves .choicePin.wasPlayed {
+  box-shadow:
+    0 0 0 1px var(--ink),
+    0 0 0 2px var(--signal);
+}
+.allMoves .choicePin.wasPlayed::before {
+  background: var(--signal);
+}
+.allMoves .choicePin.focused {
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 0 0 3px var(--sun);
+  z-index: 1;
+}
+.choiceReadout,
+.choiceScale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  width: 100%;
+  font: var(--mono);
+  font-size: 12px;
+}
+.choiceReadout {
+  border-bottom: 1px solid var(--fine);
+  padding: 5px 0 9px;
+}
+.choiceReadout b {
+  font: 645 16px/1.1 var(--display);
+  letter-spacing: -0.03em;
+}
+.choiceScale {
+  color: var(--muted);
+  font-size: 11px;
+}
+.choiceScale span::before {
+  content: "";
+  margin-right: 6px;
+  display: inline-block;
+  vertical-align: 1px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 1px #69521799;
+  height: 7px;
+  width: 7px;
+}
+.choiceScale span:last-child::before {
+  background: var(--signal);
+}
+@media (max-width: 630px) {
+  .allMoves .choiceMap {
+    width: min(100%, calc(var(--w) * min(34dvh, 312px)));
+    margin-bottom: 3px;
+  }
+  .allMoves .choicePosition {
+    gap: 4px;
+  }
+  .allMoves .choiceList {
+    max-height: 222px;
+    border-block: 1px solid var(--fine);
+  }
+  .choiceReadout {
+    padding: 3px 0 6px;
+  }
+  #info .choiceExpand {
+    font-size: 11px;
+    margin-left: 4px;
+  }
+  .choiceIntro:has(.choiceExpand) {
+    flex-wrap: wrap;
+    gap: 0 4px;
+  }
+}
+@media (max-width: 440px) {
+  #info .allMoves .choiceRow {
+    padding: 3px 4px 6px;
+    grid-template-columns: minmax(0, 1fr) max-content 37px;
+  }
+  .allMoves .choiceNumbers {
+    font-size: 10px;
+    gap: 6px;
+  }
+  .choiceIntro:has(.choiceExpand) .choiceMeta {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0 6px;
+  }
+  .choiceIntro:has(.choiceExpand) .choiceMeta span:last-child {
+    grid-column: 1/-1;
+    font: var(--mono);
+    font-size: 10px;
+    padding-top: 4px;
+  }
+}
+
+@media (max-width: 630px) and (max-height: 680px) {
+  .allMoves .choiceList {
+    max-height: 178px;
+  }
+}
+@media (max-width: 367px) {
+  .allMoves .choiceNumbers {
+    display: grid;
+    gap: 0;
+    line-height: 1.04;
+  }
+}
+
+.choiceDraw {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+  margin: 0 0 -7px;
+}
+.drawTrack {
+  position: relative;
+  display: flex;
+  height: 23px;
+  background: #d7d6ca;
+  border-radius: 4px;
+  margin-top: 3px;
+}
+.drawBand {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: #cfcec3;
+  color: var(--ink);
+  box-shadow: inset 1px 0 var(--paper);
+  container-type: inline-size;
+}
+.drawBand:first-child {
+  box-shadow: none;
+  border-radius: 4px 0 0 4px;
+}
+.drawBand:last-of-type {
+  border-radius: 0 4px 4px 0;
+}
+.drawBand:nth-child(even) {
+  background: #e4e3d9;
+}
+.drawBand.drawPlayed {
+  background: var(--signal);
+}
+.drawBand.drawChosen {
+  background: var(--green);
+  color: var(--sun);
+}
+.choicePin.drawOnly {
+  pointer-events: none;
+  background: var(--green);
+}
+.choicePin.drawOnly:not(.drawTarget) {
+  display: none;
+}
+.choiceMap .choicePin.drawTarget {
+  box-shadow:
+    0 0 0 1.5px var(--sun),
+    0 0 0 4px var(--green);
+  z-index: 3;
+}
+#info .choiceRow.drawTarget {
+  border-inline-start: 3px solid var(--green);
+}
+.drawBand b {
+  font: var(--mono);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-inline: 5px;
+}
+@container (width < 21px) {
+  .drawBand b {
+    display: none;
+  }
+}
+.drawPointer {
+  position: absolute;
+  height: 8px;
+  width: 10px;
+  top: -8px;
+  margin-left: -5px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--ink);
+}
+.drawExample .drawPointer {
+  background: var(--green);
+}
+.drawControls,
+.drawResult {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 13px;
+}
+.drawResult {
+  margin-right: auto;
+  gap: 8px;
+  color: var(--muted);
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.drawResult b {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.drawExample .drawResult b {
+  color: var(--green);
+}
+.choiceDraw button.link {
+  color: var(--red);
+  font-weight: 570;
+  min-height: 28px;
+  padding: 3px 0;
+  white-space: nowrap;
+}
+.choiceDraw button.drawReset {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drawPointer {
+    transition: left 330ms var(--ease);
+  }
+  .drawExample .drawPointer {
+    animation: drawBump 300ms var(--ease);
+  }
+  @keyframes drawBump {
+    45% {
+      transform: translateY(-4px);
+    }
+  }
+}
+@media (max-width: 420px) {
+  .drawControls,
+  .drawResult {
+    gap: 0 7px;
+  }
+  .choiceDraw button.link {
+    min-height: 36px;
+  }
+}

@@ -1,0 +1,46 @@
+experiment_name = "continuum-small"
+seed = 7
+game = "continuum"
+run_notes = [
+  "Starter Continuum config for local experimentation.",
+  "Small enough for smoke tests while still generating toroidal replay traces.",
+]
+
+[mcts]
+simulations = 64
+root_temperature = 1.0
+temperature_drop_move = 10
+
+[self_play]
+games_per_iteration = 8
+max_moves_per_game = 64
+sample_move_cutoff = 10
+replay_buffer_size = 16000
+keep_game_records = true
+record_root_visits = true
+
+[training]
+iterations = 4
+epochs_per_iteration = 2
+batch_size = 64
+steps_per_epoch = 48
+device = "cpu"
+
+[evaluation]
+games_per_iteration = 4
+random_opening_moves = 2
+compare_with_bootstrap = true
+compare_with_bootstrap_interval = 4
+compare_with_checkpoint_lags = []
+compare_with_checkpoint_lag_interval = 4
+
+[logging]
+root_dir = "runs/continuum-small"
+checkpoint_dir = "checkpoints"
+tensorboard = false
+
+[model]
+channels = 64
+residual_blocks = 4
+value_hidden_size = 96
+policy_hidden_size = 96
