@@ -38,10 +38,10 @@ def test_comparison_uses_one_scale_and_actual_sample_sizes(tmp_path):
         for row in data["historical"]["points"]
     } == {
         "tictactoe": (500, 0.019),
-        "connect4": (500, 0.082),
-        "othello": (500, 0.306),
-        "checkers": (500, 0.279),
-        "go9x9": (500, 0.838),
+        "connect4": (500, 0.118),
+        "othello": (500, 0.421),
+        "checkers": (500, 0.356),
+        "go9x9": (500, 0.897),
     }
     assert client.get(BASE + "/bad/comparison").status_code == 404
     for i, status in enumerate(
@@ -171,9 +171,11 @@ def test_unknown_counts_do_not_change_the_comparison(bad):
 
 
 def test_old_retest_recovers_only_the_exact_public_scale_without_rewriting(tmp_path):
-    from selfplay.studio.reporting import public_scale, reference_values
+    from selfplay.studio.reporting import public_scale, reference_values, rescore
 
-    ref = reference_values()
+    ref = load(STATIC.parents[1] / "studio" / "human-games.json")["normalization"][
+        "legacy_decision_tension"
+    ]
     legacy = {key: value for key, value in ref.items() if key not in ("source", "reference_run")}
     label = {"reference_run": "human-games-20260813"}
     assert public_scale(legacy) == label
@@ -204,14 +206,52 @@ def test_old_retest_recovers_only_the_exact_public_scale_without_rewriting(tmp_p
             ),
         ),
     )
+    record = load(file)
+    metrics = record["metrics"]
+    metrics.update(rescore(metrics, legacy))
+    record["mastery"] = [dict(metrics, tier="XLarge")]
+    record["opening_check"] = {"points": [dict(metrics)]}
+    save(file, record)
+    save(folder / "summary.json", metrics)
     saved = file.read_bytes()
+    target = reference_values()
+    expected = rescore(metrics, target)["bushnell_index"]
     app = create_studio_app(tmp_path, account=ChatGPT(tmp_path / "auth"))
     with TestClient(app, base_url="http://127.0.0.1:8000", client=("127.0.0.1", 27392)) as browser:
+        detail = browser.get(BASE + "/" + run).json()
+        assert detail["mastery"][0]["bushnell_index"] == expected
+        assert detail["opening_check"]["points"][0]["bushnell_index"] == expected
+        view = browser.get(BASE + "/" + run + "/comparison").json()
+        assert view["reference"] == target
+        assert view["selected"]["bushnell_index"] == expected
         for response in (
             browser.get(BASE + "?brief=true").json()[0],
             browser.get(BASE).json()[0]["metrics"],
-            browser.get(BASE + "/" + run).json()["metrics"],
-            browser.get(BASE + "/" + run + "/comparison").json(),
+            detail["metrics"],
+            browser.get(BASE + "/" + run + "/metrics").json(),
         ):
-            assert response["reference"]["reference_run"] == label["reference_run"]
+            assert response["reference"]["reference_run"] == target["reference_run"]
+            assert response["bushnell_index"] == expected
     assert file.read_bytes() == saved
+    assert load(folder / "summary.json") == metrics
+    assert expected != metrics["bushnell_index"]
+
+
+def test_upgrading_a_bundled_reference_leaves_custom_or_modified_references_alone():
+    from selfplay.studio.reporting import display_run, reference_values, rescore
+    from selfplay.studio.retest import _reference
+
+    old = load(STATIC.parents[1] / "studio" / "human-games.json")["normalization"][
+        "legacy_decision_tension"
+    ]
+    demo = load(STATIC / "studio-example.json")
+    metrics = demo["metrics"]
+    assert _reference(old)["reference_run"] == reference_values()["reference_run"]
+    for ref in (
+        dict(old, reference_run="c" * 32),
+        dict(old, tension=1),
+        dict(old, reference_game="chess"),
+    ):
+        metrics.update(rescore(metrics, ref))
+        assert display_run(demo) is demo
+        assert _reference(ref)["tension"] == ref["tension"]

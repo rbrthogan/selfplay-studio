@@ -1,7 +1,7 @@
 // Examples are built only from local addresses, server IDs and numeric positions.
 // A design or run title never becomes shell or Python source.
 import { node } from "./studio-board.js";
-import { info, button } from "./studio-report.js";
+import { info, button, GO_REFERENCE } from "./studio-report.js";
 
 const LOCAL = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/;
 const positive = (n) => Number.isSafeInteger(n) && n > 0;
@@ -30,7 +30,7 @@ function comparisonExample(job) {
   query.set("seed", seed);
   query.set("compare_with", job.id);
   const ref = metrics.reference?.reference_run;
-  if (ref !== "human-games-20260813") {
+  if (ref !== GO_REFERENCE && ref !== "human-games-20260813") {
     if (typeof ref !== "string" || !/^[0-9a-f]{32}$/.test(ref)) return;
     query.set("reference_id", ref);
   }

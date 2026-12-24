@@ -1,8 +1,8 @@
 """Show how a saved game's score responds to a different decisiveness cutoff.
 
-No search, network weights, user rules or training slot are needed. Both
-normalizing references stay at their recorded values. This is a diagnostic,
-never a score override.
+No search, network weights, user rules or training slot are needed. All
+cutoffs use the same reference as the displayed score. This diagnostic
+leaves the recorded measurements unchanged.
 """
 
 from __future__ import annotations
@@ -18,9 +18,12 @@ import numpy as np
 from selfplay.bushnell.metrics import DECISIVE_THRESHOLD, aggregate_metrics, effective_lengths_at
 from selfplay.studio import evaluations
 from selfplay.studio.jobs import load
-from selfplay.studio.reporting import _scale, _usable
+from selfplay.studio.reporting import _scale, _usable, display_summary
 
-_LIMIT = 64 * 1024**2
+# The 500-game Go XL log is 68.4 MiB. Stream one game at a time and
+# preserve the previous upper bound on the size of any single JSON read.
+_LIMIT = 96 * 1024**2
+_RECORD_LIMIT = 64 * 1024**2
 _LEVELS = np.arange(50, 101) / 100
 _SLOT = threading.BoundedSemaphore(1)
 
@@ -107,20 +110,26 @@ def _read(log: Path, summary: Path, version: tuple) -> list[dict]:
 
     def games():
         with log.open("rb") as file:
-            for i, line in enumerate(file):
+            for i in range(saved["games"]):
+                line = file.readline(_RECORD_LIMIT + 1)
+                if not line:
+                    raise ValueError("Incomplete evaluation")
+                if len(line) > _RECORD_LIMIT or file.tell() > _LIMIT:
+                    raise ValueError("Evaluation too large")
                 row = json.loads(line)
-                if (
-                    i >= saved["games"]
-                    or row["game_index"] != i
-                    or len(row["turns"]) != row["move_count"]
-                ):
+                if row["game_index"] != i or len(row["turns"]) != row["move_count"]:
                     raise ValueError("Malformed game record")
                 yield row
+            if file.read(1):
+                raise ValueError("Unexpected extra game record")
 
     aggregate_metrics(games(), on_turns=result.add)
     if _version(log, summary) != version:
         raise ValueError("Evaluation changed")
-    return result.summary(saved)
+    # Validate the log against its original score before changing the display scale.
+    rows = result.summary(saved)
+    current = display_summary(saved)
+    return rows if current is saved else result.summary(current)
 
 
 def cutoff_profile(log: Path, summary: Path) -> list[dict]:

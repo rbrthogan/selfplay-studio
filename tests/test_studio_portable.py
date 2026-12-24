@@ -109,10 +109,10 @@ def test_report_preserves_runtime_but_no_raw_hardware_labels(demo):
 def test_reference_and_board_formats(demo):
     small = snapshot(demo, None)
     reference = small["metrics"]["reference"]
-    assert (reference["x_reference_game"], reference["y_reference_game"]) == ("chess", "go9x9")
-    assert reference["reference_run"] == "human-games-20260813"
+    assert reference["x_reference_game"] == reference["y_reference_game"] == "go9x9"
+    assert reference["reference_run"] == "go9x9-xl-202612"
     del demo["metrics"]["reference"]["reference_run"]
-    assert snapshot(demo, None)["metrics"]["reference"]["reference_run"] == "human-games-20260813"
+    assert snapshot(demo, None)["metrics"]["reference"]["reference_run"] == "go9x9-xl-202612"
     assert "reference_run" not in demo["metrics"]["reference"]
     demo["metrics"]["reference"]["reference_run"] = "private-user-run"
     assert "reference_run" not in snapshot(demo, None)["metrics"]["reference"]

@@ -69,7 +69,7 @@ def test_repeat_and_branch_without_implementation_or_training(method, train, mon
     result = jobs.load(path / "summary.json")
     assert result["seconds"]["training"] == result["seconds"]["self_play"] == 0
     assert result["inference_scope"] == "evaluation" and result["inference"]["calls"] > 0
-    assert result["reference"]["reference_run"] == "human-games-20260813"
+    assert result["reference"]["reference_run"] == "go9x9-xl-202612"
     assert "source" not in result["reference"]
     assert result["training_games"] == 2 and result["training_steps"] == 1
     assert result["bushnell_index"] == jobs.load(original / "summary.json")["bushnell_index"]

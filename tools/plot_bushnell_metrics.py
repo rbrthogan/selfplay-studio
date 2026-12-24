@@ -15,6 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from selfplay.bushnell.metrics import aggregate_metrics, bushnell_game_length
+from selfplay.studio.reporting import reference_values
 
 plt.style.use("default")
 
@@ -26,6 +27,8 @@ DEFAULT_GYRE_OUTPUT = DEFAULT_ROOT / "gyre_iteration_tension_vs_decision_volume.
 DEFAULT_SUMMARY = DEFAULT_ROOT / "game_tension_vs_decision_volume.json"
 MAX_METRIC_GAMES = 500
 AXIS_LIMITS = (0.0, 1.0)
+VOLUME_LABEL = "Decision Volume (Go 9x9 XL = 1.0)"
+TENSION_LABEL = "Game Tension (Go 9x9 XL = 1.0)"
 
 GROUP_OTHER = "other"
 GROUP_HUMAN = "human"
@@ -451,14 +454,11 @@ def prepare_plot_points(
     *,
     normalization_points: list[BushnellPoint] | None = None,
 ) -> dict[str, Any]:
+    # A plot can contain no Go runs, or a Go model trained on a different budget.
+    # Use the same frozen checkpoint as Studio even when the plotted set changes.
+    ref = reference_values()
+    decision_tension_payload = dict(ref, reference_game=ref["x_reference_game"], harmonic_mean=1.0)
     reference_points = normalization_points if normalization_points is not None else points
-    decision_tension_payload = _axis_normalization_payload(
-        reference_points,
-        x_key="decision_volume",
-        y_key="tension",
-        x_getter=lambda point: point.decision_volume,
-        y_getter=lambda point: point.tension,
-    )
     entropy_stakes_payload = _axis_normalization_payload(
         reference_points,
         x_key="entropy",
@@ -617,7 +617,14 @@ def render_scatter(
         )
     _annotate_points(ax, points, x_getter=x_getter, y_getter=y_getter)
 
-    _style_axes(ax, title=title, x_label=x_label, y_label=y_label)
+    _style_axes(
+        ax,
+        title=title,
+        x_label=x_label,
+        y_label=y_label,
+        x_limits=(0.0, max(1.0, _max_positive([x_getter(p) for p in points]) * 1.08)),
+        y_limits=(0.0, max(1.0, _max_positive([y_getter(p) for p in points]) * 1.08)),
+    )
 
     legend_handles, legend_labels = ax.get_legend_handles_labels()
     deduped = dict(zip(legend_labels, legend_handles, strict=False))
@@ -732,8 +739,8 @@ def render_gyre_iteration_plot(
 
     _style_axes(
         ax,
-        x_label="Decision Volume (Go 9x9 = 1.0)",
-        y_label="Game Tension (Go 9x9 = 1.0)",
+        x_label=VOLUME_LABEL,
+        y_label=TENSION_LABEL,
         x_limits=(0.0, x_upper),
         y_limits=(0.0, y_upper),
     )
@@ -784,8 +791,8 @@ def render_plots(
         render_scatter(
             human_points,
             human_output,
-            x_label="Decision Volume (Go 9x9 = 1.0)",
-            y_label="Game Tension (Go 9x9 = 1.0)",
+            x_label=VOLUME_LABEL,
+            y_label=TENSION_LABEL,
             x_getter=lambda point: point.decision_volume_normalized,
             y_getter=lambda point: point.tension_normalized,
         )
@@ -793,16 +800,16 @@ def render_plots(
     render_scatter(
         comparison_points,
         tension_output,
-        x_label="Decision Volume (Go 9x9 = 1.0)",
-        y_label="Game Tension (Go 9x9 = 1.0)",
+        x_label=VOLUME_LABEL,
+        y_label=TENSION_LABEL,
         x_getter=lambda point: point.decision_volume_normalized,
         y_getter=lambda point: point.tension_normalized,
     )
     render_scatter(
         comparison_points,
         stakes_output,
-        x_label="Shannon Entropy (Go 9x9 = 1.0)",
-        y_label="Stakes (Othello = 1.0)",
+        x_label="Shannon Entropy (group maximum = 1.0)",
+        y_label="Stakes (group maximum = 1.0)",
         x_getter=lambda point: point.entropy_normalized,
         y_getter=lambda point: point.stakes_normalized,
     )

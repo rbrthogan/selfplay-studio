@@ -48,7 +48,7 @@ def test_one_file_contains_the_interactive_report_and_only_local_assets(browser)
         assert "id" not in classic and "evaluations" not in classic
     assert all(p["game"] != "chess" for p in data["comparison"]["historical"]["points"])
     assert "source" not in data["comparison"]["historical"]
-    assert run["metrics"]["reference"]["reference_run"] == "human-games-20260813"
+    assert run["metrics"]["reference"]["reference_run"] == "go9x9-xl-202612"
     assert "Three-LICENSE.txt" not in page
     assert "three.js authors" in page and "SIL OPEN FONT LICENSE" in page
     assert "default-src 'none'" in page and "/static/" not in page

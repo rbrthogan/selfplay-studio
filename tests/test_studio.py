@@ -142,16 +142,16 @@ def test_system_shows_build_guidance_when_no_gpu_is_visible(browser, monkeypatch
     assert browser.get(BASE + "/system").json()["gpu_hint"] is None
 
 
-def test_reproduce_historical_comparison_and_allow_custom_reference(tmp_path):
+def test_score_against_go_xl_and_allow_custom_reference(tmp_path):
     ref = reference_values()
-    assert ref["x_reference_game"] == "chess" and ref["y_reference_game"] == "go9x9"
+    assert ref["x_reference_game"] == ref["y_reference_game"] == "go9x9"
     save(tmp_path / "reference.json", ref)
     row = {
         "Mean_Effective_Decision_Volume": 39.08543451556308,
         "Mean_Tension": 2.2767498478759176,
         "game": "connect4",
     }
-    assert coordinates(tmp_path, row)["bushnell_index"] == pytest.approx(0.14514200577133396)
+    assert coordinates(tmp_path, row)["bushnell_index"] == pytest.approx(0.2951042312796829)
     save(tmp_path / "summary.json", row)
     save(tmp_path / "reference.json", reference_values(tmp_path / "summary.json"))
     assert coordinates(tmp_path, row)["bushnell_index"] == 1
@@ -466,7 +466,7 @@ def test_api_real_worker_replay_and_metrics(browser, tmp_path, monkeypatch):
     assert brief["id"] == job and brief["bushnell_index"] == metrics["bushnell_index"]
     assert brief["evaluation_games"] == 32 and "max_minutes" in brief and not brief["custom_budget"]
     assert "metrics" not in brief and "losses" not in brief
-    assert brief["reference"]["x_reference_game"] == "chess"
+    assert brief["reference"]["x_reference_game"] == "go9x9"
     assert brief["reference"]["y_reference_game"] == "go9x9"
     assert not browser.post(url + "/stop").json()["stopping"]
     checkpoint = load_bushnell_checkpoint(path / "checkpoints" / "final.pt", device="cpu")

@@ -2,7 +2,7 @@ import { masterySeries, compareMastery, renderMastery } from "./studio-growth.js
 import { ruleReplay } from "./studio-rule-replay.js";
 import { lengthComparison, turnShare } from "./studio-turns.js";
 import { $, node, icon } from "./studio-board.js";
-import { button, info, integer, fmt, scoreText, runPlan, predictionNote } from "./studio-report.js";
+import { button, info, integer, fmt, scoreText, runPlan, predictionNote, GO_REFERENCE } from "./studio-report.js";
 
 // A position selects a recorded game on one side. Opening the link must
 // still wait for an explicit click before running either set of rules.
@@ -261,6 +261,8 @@ export function pairReference(reference, right) {
   if (!reference) return "";
   if (right.id && reference.reference_run === right.id && right.bushnell_index === 1)
     return "The other run is the reference, so its Bushnell index is 1 here.";
+  if (reference.reference_run === GO_REFERENCE)
+    return "Both indices use Go 9×9 XL as 1.000. The other run’s saved index may differ.";
   const scale = reference.reference_run === "human-games-20260813" ? "the August 2026" : "this run’s";
   return `Both indices use ${scale} reference. The other run’s saved index may differ.`;
 }
@@ -647,7 +649,10 @@ function classicChart(root, data, comparison, open) {
         : pending.length
           ? "August scores cover 500 games each. Their training budgets are unknown."
           : "Each classic played 500 evaluation games at XLarge.";
-    note.textContent = [explanation, ...notes].join(" ");
+    const baseline = key === "bushnell_index" && data.reference?.reference_run === GO_REFERENCE
+      ? "Go 9×9 XL sets the reference at 1.000."
+      : "";
+    note.textContent = [baseline, explanation, ...notes].filter(Boolean).join(" ");
   };
   for (const [field, label] of [
     ["bushnell_index", "Bushnell index"],

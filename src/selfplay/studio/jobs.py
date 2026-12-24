@@ -23,6 +23,7 @@ from selfplay.studio.design import AGENT_LIMIT, SEED, checked_design, inspect_de
 from selfplay.studio.devices import select_device
 from selfplay.studio.loss import restore_scales
 from selfplay.studio.predictions import attach_check
+from selfplay.studio.reporting import comparable, display_run, reference_values
 from selfplay.utils.publish import replace_shared
 
 MAX_SEED = 2**31 - 1
@@ -203,7 +204,6 @@ def create(
     pause_after_build: bool = False,
     playtest_moves: list[int] | None = None,
 ) -> Path:
-    from selfplay.studio.reporting import comparable, reference_values
     from selfplay.studio.review import require_consistent
 
     root = root.resolve()
@@ -432,6 +432,7 @@ def describe(path: Path):
             data["scoring"] = score
         if data.get("metrics"):
             attach_check(path, data["metrics"])
+            return display_run(data)
     return data
 
 

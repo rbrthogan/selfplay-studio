@@ -334,6 +334,7 @@ test("undoing a comparison restores the design and the exact experiment", { time
   await page.locator("#changeDesign").click();
   await page.locator("#composeCompute").click();
   const reference = page.locator("#reference");
+  assert.match(await reference.locator("option").first().innerText(), /Go 9×9 XL/);
   assert.deepEqual(await reference.locator("option").evaluateAll((xs) => xs.map((x) => x.value)), ["", b]);
   await reference.selectOption(b);
   await page.locator("#settingsPlan").selectOption("extended");
@@ -1976,7 +1977,7 @@ test("Studio in a fresh local installation", { timeout: 200000 }, async (t) => {
     await page.locator(".pairDynamics").waitFor();
     assert.match(
       await page.locator(".pairOverview").innerText(),
-      /Both indices use the August 2026 reference/,
+      /Both indices use Go 9×9 XL as 1\.000/,
     );
     assert.equal(await page.getByLabel("Other run").inputValue(), dial.id);
     await page.keyboard.press("Escape");

@@ -190,8 +190,9 @@ def test_gyre_display_names_start_after_base_game() -> None:
     assert module.display_game_name("gyre_variant3") == "gyre_v4"
 
 
-def test_prepare_plot_points_normalizes_by_max_harmonic_mean_and_assigns_groups() -> None:
+def test_prepare_plot_points_uses_fixed_go_xl_and_assigns_groups() -> None:
     module = load_module(Path(__file__).resolve().parents[1] / "tools" / "plot_bushnell_metrics.py")
+    ref = module.reference_values()
     points = [
         module.BushnellPoint(
             game="tictactoe",
@@ -213,8 +214,8 @@ def test_prepare_plot_points_normalizes_by_max_harmonic_mean_and_assigns_groups(
             run_name="go9x9-published-standard",
             games=500,
             entropy=2.0,
-            decision_volume=10.0,
-            tension=40.0,
+            decision_volume=ref["decision_volume"],
+            tension=ref["tension"],
             stakes=0.5,
             effective_game_length=10.0,
             average_length=12.0,
@@ -228,8 +229,8 @@ def test_prepare_plot_points_normalizes_by_max_harmonic_mean_and_assigns_groups(
             run_name="gyre_published_standard",
             games=500,
             entropy=3.0,
-            decision_volume=4.0,
-            tension=9.0,
+            decision_volume=2 * ref["decision_volume"],
+            tension=1.5 * ref["tension"],
             stakes=0.1,
             effective_game_length=4.0,
             average_length=5.0,
@@ -275,6 +276,10 @@ def test_prepare_plot_points_normalizes_by_max_harmonic_mean_and_assigns_groups(
     assert by_game["go9x9"].decision_volume_normalized == 1.0
     assert by_game["go9x9"].tension_normalized == 1.0
     assert by_game["go9x9"].decision_tension_harmonic_mean == pytest.approx(1.0)
+    assert by_game["gyre"].decision_tension_harmonic_mean == pytest.approx(12 / 7)
+    before = by_game["gyre"].decision_tension_harmonic_mean
+    module.prepare_plot_points([by_game["gyre"]])
+    assert by_game["gyre"].decision_tension_harmonic_mean == before
     assert by_game["tictactoe"].group == "human"
     assert by_game["tictactoe"].group_label == "Human"
     assert by_game["gyre"].group == "gemini_3_1_pro_high"
@@ -530,6 +535,8 @@ def test_render_plots_write_clean_pngs_gyre_plot_and_summary_json(tmp_path: Path
     assert by_game["gyre"]["display_game"] == "gyre"
     assert by_game["gyre_variant1"]["display_game"] == "gyre_v2"
     assert by_game["tictactoe"]["p0_loss_percentage"] == 100.0
-    assert payload["normalization"]["decision_tension"]["reference_game"] in {"gyre", "tictactoe"}
+    ref = payload["normalization"]["decision_tension"]
+    assert ref["reference_game"] == ref["x_reference_game"] == ref["y_reference_game"] == "go9x9"
+    assert ref["reference_run"] == "go9x9-xl-202612"
     assert payload["normalization"]["gyre_iteration"]["order"] == ["gyre", "gyre_variant1"]
     assert payload["normalization"]["gyre_iteration"]["human_context_order"] == ["tictactoe"]

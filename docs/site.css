@@ -164,6 +164,7 @@ time { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 440
 #classics { grid-template-columns: minmax(18rem, .81fr) minmax(0, 1.45fr); }
 .context { max-width: 27em; font-size: clamp(1rem, 1.22vw, 1.15rem); }
 .context a { font-weight: 640; color: var(--green); }
+.context strong { color: var(--ink); }
 .context a:hover { color: var(--rust); }
 fieldset {
   display: flex;
@@ -194,8 +195,22 @@ td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-
 td:last-child { font-weight: 650; }
 tbody tr { border-block: 1px solid var(--rule); }
 td[aria-hidden] { width: 100%; padding-inline: clamp(1rem, 2.4vw, 2.2rem); }
-td div { background: #e7e6db; }
-td i { display: block; height: .66rem; background: var(--green); }
+td div { position: relative; background: #e7e6db; }
+td div::after {
+  content: "";
+  position: absolute;
+  left: calc(100% / var(--axis-max, 1.5));
+  top: -.24rem;
+  bottom: -.24rem;
+  border-left: 2px solid var(--ink);
+  box-shadow: -1px 0 var(--paper), 1px 0 var(--paper);
+}
+td i {
+  display: block;
+  width: calc(100% * var(--score) / var(--axis-max, 1.5));
+  height: .66rem;
+  background: var(--green);
+}
 .note { font-size: .88rem; margin-bottom: 0; }
 footer { font-size: .92rem; justify-content: flex-start; gap: .85rem 2rem; padding-block: 2rem; }
 footer a:first-child { margin-right: auto; font-weight: 640; }

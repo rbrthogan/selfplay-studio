@@ -26,7 +26,7 @@ from selfplay.studio.openings import training_openings
 from selfplay.studio.pieces import piece_shapes, stack_planes, type_planes
 from selfplay.studio.predictions import public_check
 from selfplay.studio.replay import present_replay, valid_stone_moves
-from selfplay.studio.reporting import public_scale
+from selfplay.studio.reporting import display_run, public_scale
 from selfplay.studio.selection import explain_selections
 from selfplay.studio.strength import baseline
 
@@ -678,7 +678,7 @@ def snapshot(run: dict, log: Path | None, selected: int = 1) -> dict:
     Pass log=None for the packaged example.
     """
     try:
-        return _snapshot(run, log, selected)
+        return _snapshot(display_run(run), log, selected)
     except _ReportError:
         raise
     except (

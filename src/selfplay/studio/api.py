@@ -48,7 +48,7 @@ from selfplay.studio.loss import attach_loss_curve
 from selfplay.studio.openings import training_openings
 from selfplay.studio.pieces import Piece, PieceTrial
 from selfplay.studio.predictions import public_check
-from selfplay.studio.reporting import comparison, public_scale, reference_values
+from selfplay.studio.reporting import comparison, display_summary, public_scale, reference_values
 from selfplay.studio.review import NeedsRulingError, review_document
 from selfplay.studio.selection import explain_selections
 from selfplay.studio.storage import storage_guide
@@ -794,7 +794,7 @@ def studio_router(root: Path, *, account: ChatGPT | None = None, classic=False):
 
         summary = load(path / "summary.json")
         attach_check(path, summary)
-        return summary
+        return display_summary(summary)
 
     @api.get("/{job}/comparison")
     def compare(job: str):

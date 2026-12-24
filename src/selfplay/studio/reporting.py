@@ -1,13 +1,16 @@
-"""Preserve the Bushnell plot's raw axes and pin the normalization used for each run."""
+"""Score the raw Bushnell axes against Go 9x9 XL or an explicit run reference."""
 
 from __future__ import annotations
 
+import json
 import math
 from functools import cache
 from pathlib import Path
 
-from selfplay.studio.jobs import load
 from selfplay.studio.predictions import public_check
+
+_REFERENCES = Path(__file__).with_name("human-games.json")
+_AUGUST = "human-games-20260813"
 
 
 def _usable(ref: dict) -> bool:
@@ -24,9 +27,9 @@ def _usable(ref: dict) -> bool:
 
 
 def reference_values(supplied: Path | None = None) -> dict:
-    source = supplied or Path(__file__).with_name("human-games.json")
+    source = supplied or _REFERENCES
     try:
-        data = load(source)
+        data = json.loads(source.read_bytes())
         if "normalization" in data:
             ref = data["normalization"].get("decision_tension", data["normalization"])
         else:
@@ -65,31 +68,44 @@ def reference_values(supplied: Path | None = None) -> dict:
 
 @cache
 def _bundled_axes():
-    ref = reference_values()
+    versions = json.loads(_REFERENCES.read_bytes())["normalization"]
     keys = ("decision_volume", "tension", "x_reference_game", "y_reference_game")
-    return ref["reference_run"], tuple((key, ref[key]) for key in keys)
+    return tuple(
+        (ref["reference_run"], tuple((key, ref[key]) for key in keys))
+        for ref in (versions["decision_tension"], versions["legacy_decision_tension"])
+    )
 
 
 def public_scale(ref: dict) -> dict:
     """Keep the bundled scale label on a retest. Never copy a private run ID."""
-    name, axes = _bundled_axes()
     # Older retests kept both labels and exact denominators but dropped the public name.
-    if ref.get("reference_run") is None and not ref.get("reference_game"):
-        if all(ref.get(key) == value for key, value in axes):
+    if ref.get("reference_game") and not (
+        ref["reference_game"] == ref.get("x_reference_game") == ref.get("y_reference_game")
+    ):
+        return {}
+    for name, axes in _bundled_axes():
+        if ref.get("reference_run") in (None, name) and all(
+            ref.get(key) == value for key, value in axes
+        ):
             return {"reference_run": name}
-    elif ref.get("reference_run") == name:
-        return {"reference_run": name}
     return {}
+
+
+def current_reference(ref: dict) -> dict:
+    """Upgrade only the exact old built-in scale, leaving custom runs alone."""
+    if public_scale(ref).get("reference_run") == _AUGUST:
+        return reference_values()
+    return ref
 
 
 def coordinates(path: Path, summary: dict) -> dict:
     file = path / "reference.json"
     if not file.is_file():
         return {"bushnell_index": None, "reference": None}
-    ref = load(file)
+    ref = json.loads(file.read_bytes())
     if not _usable(ref):
         return {"bushnell_index": None, "reference": None}
-    return _scale(summary["Mean_Effective_Decision_Volume"], summary["Mean_Tension"], ref)
+    return rescore(summary, ref)
 
 
 def _scale(volume: float, tension: float, ref: dict) -> dict:
@@ -107,6 +123,57 @@ def _scale(volume: float, tension: float, ref: dict) -> dict:
         "normalized_tension": y,
         "reference": ref,
     }
+
+
+def rescore(summary: dict, ref: dict) -> dict:
+    """Apply the reference to the original means, never to a previously rounded index."""
+    return _scale(summary["Mean_Effective_Decision_Volume"], summary["Mean_Tension"], ref)
+
+
+def display_summary(summary: dict) -> dict:
+    """Present earlier Studio defaults on today's scale without changing the saved summary."""
+    ref = summary.get("reference")
+    if not isinstance(ref, dict) or (current := current_reference(ref)) is ref:
+        return summary
+    try:
+        return {**summary, **rescore(summary, current)}
+    except (KeyError, TypeError, OverflowError):
+        # A partial archived result can still show its original measurements.
+        return summary
+
+
+def display_run(run: dict) -> dict:
+    """Use one fixed reference across a result, its mastery curve and its opening check."""
+    metrics = run.get("metrics")
+    if not isinstance(metrics, dict) or (current := display_summary(metrics)) is metrics:
+        return run
+    ref = current["reference"]
+
+    def curve(points):
+        result = []
+        for point in points:
+            if not isinstance(point, dict):
+                result.append(point)
+                continue
+            try:
+                scaled = rescore(point, ref)
+            except (KeyError, TypeError, OverflowError):
+                scaled = {"bushnell_index": None}
+            result.append(
+                {
+                    **point,
+                    **{k: v for k, v in scaled.items() if k in point or k == "bushnell_index"},
+                }
+            )
+        return result
+
+    view = dict(run, metrics=current)
+    if isinstance(run.get("mastery"), list):
+        view["mastery"] = curve(run["mastery"])
+    check = run.get("opening_check")
+    if isinstance(check, dict) and isinstance(check.get("points"), list):
+        view["opening_check"] = dict(check, points=curve(check["points"]))
+    return view
 
 
 def _outcomes(metrics: dict) -> dict | None:
@@ -214,7 +281,7 @@ def comparison(selected: dict, runs: list[dict]) -> dict:
     current = _point(selected)
     if current is None:
         raise ValueError("This run has no final measurements to compare yet.")
-    archive = load(Path(__file__).with_name("human-games.json"))["historical"]
+    archive = json.loads(_REFERENCES.read_bytes())["historical"]
     local = []
     for run in runs:
         if run["id"] == current["id"] or (item := _point(run)) is None:
@@ -232,7 +299,7 @@ def comparison(selected: dict, runs: list[dict]) -> dict:
             # and action mappings before it plays the first recorded move.
             item["can_replay_rules"] = True
         local.append(item)
-    ref = selected["metrics"].get("reference")
+    ref = display_summary(selected["metrics"]).get("reference")
     ref = {**ref, **public_scale(ref)} if _usable(ref) else None
     for point in (current, *archive["points"], *local):
         point["bushnell_index"] = None
@@ -243,7 +310,7 @@ def comparison(selected: dict, runs: list[dict]) -> dict:
         "selected": current,
         "reference": ref,
         "historical": archive,
-        "classics": load(Path(__file__).with_name("classic-games.json")),
+        "classics": json.loads(_REFERENCES.with_name("classic-games.json").read_bytes()),
         "local": local,
     }
     peer = selected.get("compare_with")

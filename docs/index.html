@@ -64,7 +64,7 @@
       <div class="context">
         <h2 id="measure">Compare with the classics<span>.</span></h2>
         <p>How many moves are worth considering? How much does the choice matter? The Bushnell index combines these two measures of a game in self-play.</p>
-        <p>Switch model size to compare the same five games. Each score comes from 500 games at 384 simulations per move.</p>
+        <p><strong>Go 9×9 XL sets the reference at 1.000.</strong> The tick on each bar stays fixed as you switch model sizes. Earlier Go models can score above 1.</p>
         <a href="https://github.com/rbrthogan/selfplay-studio/blob/main/docs/studio.md#compare-games">How we tested the games <span aria-hidden="true">↗</span></a>
       </div>
       <div class="comparison">
@@ -78,37 +78,37 @@
           <label><input type="radio" name="tier" value="5" checked><span>XL</span></label>
         </fieldset>
         <table>
-          <caption class="sr" aria-live="polite">XL model scores</caption>
+          <caption class="sr" aria-live="polite">XL model scores relative to Go 9×9 XL</caption>
           <thead><tr><th scope="col">Game</th><th scope="col" colspan="2">Bushnell index</th></tr></thead>
           <tbody>
-            <tr data-scores="0.79546,0.67748,0.70538,0.67378,0.66148,0.62259">
+            <tr data-scores="1.31329,1.08863,1.14786,1.09965,1.05098,1.00000">
               <th scope="row">Go 9×9</th>
-              <td aria-hidden="true"><div><i style="width:62.259%"></i></div></td>
-              <td>0.62259</td>
+              <td aria-hidden="true"><div><i style="--score:1.00000"></i></div></td>
+              <td>1.00000</td>
             </tr>
-            <tr data-scores="0.24562,0.34885,0.31772,0.35019,0.22244,0.40452">
+            <tr data-scores="0.34549,0.57072,0.48863,0.53614,0.33176,0.61096">
               <th scope="row">Checkers</th>
-              <td aria-hidden="true"><div><i style="width:40.452%"></i></div></td>
-              <td>0.40452</td>
+              <td aria-hidden="true"><div><i style="--score:0.61096"></i></div></td>
+              <td>0.61096</td>
             </tr>
-            <tr data-scores="0.26915,0.26255,0.25038,0.23365,0.24445,0.25455">
+            <tr data-scores="0.45463,0.45301,0.43831,0.41438,0.43010,0.45626">
               <th scope="row">Othello</th>
-              <td aria-hidden="true"><div><i style="width:25.455%"></i></div></td>
-              <td>0.25455</td>
+              <td aria-hidden="true"><div><i style="--score:0.45626"></i></div></td>
+              <td>0.45626</td>
             </tr>
-            <tr data-scores="0.10390,0.10855,0.11561,0.08625,0.07999,0.05357">
+            <tr data-scores="0.19696,0.21223,0.17758,0.15021,0.15227,0.08900">
               <th scope="row">Four in a Row</th>
-              <td aria-hidden="true"><div><i style="width:5.357%"></i></div></td>
-              <td>0.05357</td>
+              <td aria-hidden="true"><div><i style="--score:0.08900"></i></div></td>
+              <td>0.08900</td>
             </tr>
-            <tr data-scores="0.01869,0.01939,0.02108,0.01582,0.01582,0.01477">
+            <tr data-scores="0.02295,0.02160,0.02357,0.01449,0.01412,0.01293">
               <th scope="row">Tic-tac-toe</th>
-              <td aria-hidden="true"><div><i style="width:1.477%"></i></div></td>
-              <td>0.01477</td>
+              <td aria-hidden="true"><div><i style="--score:0.01293"></i></div></td>
+              <td>0.01293</td>
             </tr>
           </tbody>
         </table>
-        <p class="note">These are the December 2026 measurements included in Studio. The film shows an earlier Four in a Row playtest.</p>
+        <p class="note">Each December 2026 score covers 500 games at 384 simulations per move. The film shows earlier playtests on the original scale.</p>
       </div>
     </section>
   </main>

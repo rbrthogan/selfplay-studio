@@ -125,8 +125,11 @@ export function facts(rows) {
   el.append(...rows.map(([k, v]) => fact(k, v)));
   return el;
 }
+export const GO_REFERENCE = "go9x9-xl-202612";
+
 function reference(m) {
   const ref = m.reference || {};
+  if (ref.reference_run === GO_REFERENCE) return ["Go 9×9 XL", "Go 9×9 XL"];
   if (ref.reference_run === "human-games-20260813") return ["reference", "reference"];
   const name = (key) => names[key] || key || "reference run";
   return [
@@ -228,6 +231,9 @@ export function explainIndex(m, points, viewer) {
   const items = [
     indexReading(m),
     "Every game counts, including repeats. Win rates do not enter the formula.",
+    ...(m.reference?.reference_run === GO_REFERENCE
+      ? ["Go 9×9 XL sets both reference values. It scores 1.000. The same scale applies from Nano to XL, so scores can exceed 1."]
+      : []),
     ...(m.reference?.reference_run === "human-games-20260813"
       ? ["The August 2026 reference keeps the same two scaling values across runs."]
       : []),

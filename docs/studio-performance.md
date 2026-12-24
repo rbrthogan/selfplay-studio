@@ -1,5 +1,8 @@
 # Measuring Studio
 
+This record preserves the Bushnell indices from the original playtests.
+[Studio's current scale](bushnell_metrics_calculation.md) sets Go 9×9 XL to 1.000.
+
 There are two separate questions. How quickly can Studio do the same work? How
 strong a player does it train in two hours? A faster short preview does not
 establish playing strength. Neither the speed nor the strength of the player is

@@ -8,6 +8,14 @@
   ],
   "normalization": {
     "decision_tension": {
+      "reference_run": "go9x9-xl-202612",
+      "source": "classic-games.json",
+      "x_reference_game": "go9x9",
+      "y_reference_game": "go9x9",
+      "decision_volume": 187.9669586320261,
+      "tension": 4.480952981300232
+    },
+    "legacy_decision_tension": {
       "reference_run": "human-games-20260813",
       "source": "output/training_logs/tf_bushnell_xlarge_100_20260813.log",
       "x_reference_game": "chess",
@@ -18,7 +26,7 @@
   },
   "historical": {
     "source": "output/training_logs/tf_bushnell_latest_20260812.log",
-    "notes": "August 2026 self-play. Each game has 500 evaluations. Training budgets unverified. The original normalization constants are preserved.",
+    "notes": "August 2026 self-play. Each game has 500 evaluations. Training budgets unverified. Scores use the selected run’s reference.",
     "points": [
       {
         "game": "tictactoe",

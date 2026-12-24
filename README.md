@@ -69,6 +69,11 @@ Four in a Row, Checkers, Othello and Go 9×9. Studio includes 12 measurements
 per game from Nano to XL. Each used 500 evaluation games at 384 simulations
 per move. You can compare the curves without training the classics again.
 
+**Go 9×9 XL scores 1.000 by definition.** Studio divides both measurements
+by their respective Go 9×9 XL means. The reference stays fixed from Nano
+to XL, so a score can exceed 1. A higher score does not imply a stronger
+player.
+
 [Explore the six model sizes](https://rbrthogan.github.io/selfplay-studio/#classics) · [Full results](src/selfplay/studio/classic-games.json) · [Evaluation method and limits](docs/studio.md#compare-games)
 
 ![Four in a Row in Studio. Visit shares appear over candidate moves and the selected game is highlighted on the decision volume versus tension plot.](docs/images/studio-search.png)

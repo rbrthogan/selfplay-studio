@@ -58,14 +58,19 @@ if (video.canPlayType("video/mp4")) {
 }
 
 const picker = document.querySelector("fieldset");
+const rows = [...document.querySelectorAll("[data-scores]")];
+// Hold the axis fixed across all model sizes, including scores above Go XL.
+const maximum = Math.max(1, ...rows.flatMap((row) => row.dataset.scores.split(",").map(Number)));
+document.querySelector("table").style.setProperty("--axis-max", Math.ceil(maximum * 2) / 2);
 function showTier() {
   const tier = picker.querySelector(":checked");
-  for (const row of document.querySelectorAll("[data-scores]")) {
+  for (const row of rows) {
     const score = row.dataset.scores.split(",")[tier.value];
-    row.querySelector("i").style.width = Number(score) * 100 + "%";
+    row.querySelector("i").style.setProperty("--score", score);
     row.lastElementChild.textContent = score;
   }
-  document.querySelector("caption").textContent = tier.nextElementSibling.textContent + " model scores";
+  document.querySelector("caption").textContent =
+    tier.nextElementSibling.textContent + " model scores relative to Go 9×9 XL";
 }
 picker.hidden = false;
 picker.addEventListener("change", showTier);

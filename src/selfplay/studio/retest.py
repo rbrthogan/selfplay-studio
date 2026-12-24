@@ -32,7 +32,7 @@ from selfplay.studio.jobs import (
     save,
 )
 from selfplay.studio.loss import restore_scales
-from selfplay.studio.reporting import _usable, public_scale
+from selfplay.studio.reporting import _usable, current_reference, public_scale
 from selfplay.studio.rules import DesignedGame, integer
 from selfplay.studio.runtime import MAX_SOURCE
 
@@ -102,6 +102,7 @@ def _reference(ref):
     if ref is None:
         return None
     _check(_usable(ref))
+    ref = current_reference(ref)
     labels = ("reference_game", "x_reference_game", "y_reference_game")
     public = (*registered_games(), "designed")
     return dict(

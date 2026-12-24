@@ -12,15 +12,20 @@ can change the result for the same design.
 Studio averages each raw measurement over **all** evaluation games, including
 repeated sequences. It divides each mean by a fixed reference and takes the
 harmonic mean of the two ratios. A low ratio on one axis pulls the index down.
-The result can exceed one.
+
+The default reference is the **December 2026 Go 9×9 XL** result from the
+[classic games](../src/selfplay/studio/classic-games.json). It covers 500
+games with 384 simulations per move. Both ratios for that checkpoint are
+exactly 1, so its Bushnell index is **1.000**. The same two denominators
+apply to all games and model sizes. A score can exceed 1.
 
 Here is a two-hour Four in a Row run with 500 evaluation games. Numbers are
 rounded for display.
 
 | Measurement | Raw mean | Studio default reference | Ratio |
 | --- | ---: | --- | ---: |
-| Decision volume | 18.11887 | Chess · 493.38469 | 0.03672 |
-| Tension | 0.36379 | Go 9×9 · 2.63277 | 0.13818 |
+| Decision volume | 18.11887 | Go 9×9 XL · 187.96696 | 0.09639 |
+| Tension | 0.36379 | Go 9×9 XL · 4.48095 | 0.08119 |
 
 ```text
 x = mean_decision_volume / reference_decision_volume
@@ -28,11 +33,13 @@ y = mean_tension / reference_tension
 bushnell_index = 2 * x * y / (x + y) if min(x, y) > 0 else 0
 ```
 
-This example scores **0.05803**. A non-positive coordinate gives zero. Studio
+This example scores **0.08814**. A non-positive coordinate gives zero. Studio
 saves the exact denominators under `reference` and the result under
 `bushnell_index` in `summary.json`. If you change the reference, **Compare**
 recalculates every displayed index using the selected run’s denominators.
-Saved results stay unchanged. With no valid reference, compare the raw axes.
+Studio also recalculates results that used the old August default from their
+raw means. It preserves custom references and leaves saved files unchanged.
+With no valid reference, compare the raw axes.
 
 [Studio reporting](../src/selfplay/studio/reporting.py) reads the
 [default reference values](../src/selfplay/studio/human-games.json).
@@ -206,8 +213,8 @@ already permanently decisive, `L_eff` is `0.0`; if turn `3` is the first permane
 the most visited opening move had an absolute value of 0.87735 in every game.
 At 0.87, the value stayed above the cutoff for the rest of 310 games. At 0.88,
 the opening alone ruled out a zero effective length in all 500. The standard
-0.85 cutoff gave 341 games of zero effective length and an index of 0.00842.
-At 0.90 the same games would give 0.01531 with both reference values held
+0.85 cutoff gave 341 games of zero effective length and an index of 0.00975.
+At 0.90 the same games would give 0.01590 with both reference values held
 fixed. Studio's **Effective length → Explore the cutoff** shows this diagnostic
 without changing the score. Comparing games under a new definition would
 also require recalculating the reference games under that definition.
@@ -264,19 +271,11 @@ Records with no winner count as draws, including truncated Bushnell games.
 
 ## 8. Normalize the research plot
 
-The [research plotter](../tools/plot_bushnell_metrics.py) computes new
-denominators from the selected runs. It considers the groups in `GAME_GROUPS`
-after excluding games listed in `PLOT_EXCLUDED_GAMES`. New input data can
-therefore change the scale.
+The [research plotter](../tools/plot_bushnell_metrics.py) uses the same fixed
+Go 9×9 XL means as Studio, even if the plot has no Go run. Adding another
+game leaves existing indices unchanged. The axes extend to fit values above 1.
 
-```text
-x_reference = max(raw_x in reference set)
-y_reference = max(raw_y in reference set)
-x = raw_x / x_reference
-y = raw_y / y_reference
-```
-
-The two maxima may come from different games. Check
+Older plots used separate maxima from the plotted games. Check
 `normalization.decision_tension.x_reference_game` and
 `normalization.decision_tension.y_reference_game` in
 `game_tension_vs_decision_volume.json` before comparing plots. Supply that
@@ -316,7 +315,9 @@ The terminal table prints it as `Harm`.
 
 The plotter also renders `stakes_vs_shannon_entropy.png`.
 
-That plot uses:
+For this secondary plot only, the plotter uses the largest entropy and
+the largest stakes among games assigned to comparison groups. These
+two maxima can come from different games.
 
 - `entropy_normalized = entropy / entropy_reference`
 - `stakes_normalized = stakes / stakes_reference`

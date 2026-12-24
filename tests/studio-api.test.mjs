@@ -87,7 +87,7 @@ const paired = {
     games: 500,
     Mean_Effective_Decision_Volume: 0,
     Mean_Tension: -1,
-    reference: { reference_run: "human-games-20260813" },
+    reference: { reference_run: "go9x9-xl-202612" },
   },
   expected_connection: "PRIVATE",
   use_chatgpt: true,

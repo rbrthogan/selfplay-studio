@@ -24,6 +24,7 @@ test("paired reports name a shared reference without assuming the other index eq
   const text = pairReference({ reference_run: peer.id }, peer);
   assert.match(text, /other run is the reference.*index is 1/);
   assert.match(pairReference({ reference_run: "human-games-20260813" }, peer), /August 2026/);
+  assert.match(pairReference({ reference_run: "go9x9-xl-202612" }, peer), /Go 9×9 XL as 1\.000/);
   for (const reference of [{ reference_run: "private-name" }, { reference_run: peer.id }, {}]) {
     const note = pairReference(reference, { ...peer, bushnell_index: 0.62 });
     assert.match(note, /this run’s reference.*saved index may differ/);
@@ -241,6 +242,7 @@ test("the built-in scale has a stable date label separate from the comparison ga
     y_reference_game: "go9x9",
   };
   assert.equal(referenceLabel({ reference }), "August 2026");
+  assert.equal(referenceLabel({ reference: { reference_run: "go9x9-xl-202612" } }), "Go 9×9 XL");
   assert.equal(referenceLabel({ reference: { reference_game: "othello" } }), "Othello");
   assert.equal(referenceLabel({}), "");
 });

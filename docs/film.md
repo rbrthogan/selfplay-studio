@@ -4,6 +4,9 @@
 
 *Launch film · 1 minute 16 seconds · English text and instrumental music*
 
+The film shows the scores recorded during those playtests. [Current Studio
+results](bushnell_metrics_calculation.md) use Go 9×9 XL as 1.000.
+
 ## 00:00 · Can a game playtest itself?
 
 Four wooden notes sound. Black and ivory counters click into an orange Four in a Row board. Player 1 completes a diagonal on move 25 of game 22. The winning cells are E4, D3, C2 and B1.

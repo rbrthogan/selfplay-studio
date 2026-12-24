@@ -69,6 +69,50 @@ def test_cutoff_cache_tracks_source_and_rejects_stale_measurements(tmp_path):
         cutoff_profile(log, report)
 
 
+def test_streamed_cutoffs_bound_log_and_single_record_separately(tmp_path, monkeypatch):
+    from selfplay.studio import cutoffs
+
+    log, report = tmp_path / "games.jsonl", tmp_path / "summary.json"
+    games = [game(i, [0.1, 0.3]) for i in range(2)]
+    lines = [json.dumps(g).encode() + b"\n" for g in games]
+    log.write_bytes(b"".join(lines))
+    report.write_text(json.dumps(dict(aggregate_metrics(games), games=2)))
+    size = log.stat().st_size
+    monkeypatch.setattr(cutoffs, "_RECORD_LIMIT", len(lines[0]))
+    monkeypatch.setattr(cutoffs, "_LIMIT", size - 1)
+    with pytest.raises(ValueError, match="too large"):
+        cutoff_profile(log, report)
+    monkeypatch.setattr(cutoffs, "_LIMIT", size + 1)
+    assert len(cutoff_profile(log, report)) == 51
+    log.write_bytes(b" " + b"".join(lines))
+    with pytest.raises(ValueError, match="too large"):
+        cutoff_profile(log, report)
+    log.write_bytes(b"".join(lines) + b"x")
+    with pytest.raises(ValueError, match="extra game"):
+        cutoff_profile(log, report)
+
+
+def test_old_cutoffs_validate_the_original_score_then_display_go_xl(tmp_path):
+    from selfplay.studio.reporting import _REFERENCES, reference_values, rescore
+
+    log, report = tmp_path / "games.jsonl", tmp_path / "summary.json"
+    raw = game(0, [0.4, 0.6, 0.8])
+    log.write_text(json.dumps(raw) + "\n")
+    saved = dict(aggregate_metrics([raw]), games=1)
+    original = json.loads(_REFERENCES.read_bytes())["normalization"]["legacy_decision_tension"]
+    saved.update(rescore(saved, original))
+    report.write_text(json.dumps(saved))
+    rows = cutoff_profile(log, report)
+    assert rows[35]["index"] != saved["bushnell_index"]
+    for row in rows:
+        metrics = aggregate_metrics([raw], decisive_threshold=row["cutoff"])
+        expected = rescore(metrics, reference_values())["bushnell_index"]
+        assert row["index"] == pytest.approx(expected)
+    report.write_text(json.dumps(dict(saved, bushnell_index=1.5)))
+    with pytest.raises(ValueError, match="disagree"):
+        cutoff_profile(log, report)
+
+
 def test_cutoffs_reject_a_different_log_with_the_same_saved_score(tmp_path):
     log, report = tmp_path / "games.jsonl", tmp_path / "summary.json"
     index = tmp_path / "evaluations.json"

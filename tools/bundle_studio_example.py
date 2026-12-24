@@ -10,6 +10,7 @@ from pathlib import Path
 from selfplay.studio.api import EXAMPLES, STATIC
 from selfplay.studio.evaluations import index_for, replay_for
 from selfplay.studio.jobs import load
+from selfplay.studio.reporting import reference_values, rescore
 
 
 def bundle(path: Path, output: Path):
@@ -55,7 +56,7 @@ def bundle(path: Path, output: Path):
     points = index_for(log)
     demo.update(
         id="demo",
-        metrics={**run["metrics"], "id": "demo"},
+        metrics={**run["metrics"], **rescore(run["metrics"], reference_values()), "id": "demo"},
         artifacts=[],
         points=points,
         replays=[load(path / f"replay-{i + 1}.json") for i in range(run["sample"])],

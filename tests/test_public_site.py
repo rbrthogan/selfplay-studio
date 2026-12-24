@@ -1,6 +1,7 @@
 """Keep the published film, sources and scores in sync with the Studio package."""
 
 import json
+import math
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlparse
@@ -58,6 +59,33 @@ def test_page_displays_the_last_measured_point_in_each_tier():
         assert all(final[t]["games"] == 500 for t in tiers)
         expected[game["title"]] = [f"{final[t]['bushnell_index']:.5f}" for t in tiers]
     assert landing_page().rows == expected
+
+
+def test_all_published_scores_use_both_raw_axes_of_the_same_go_xl_checkpoint():
+    studio = ROOT / "src/selfplay/studio"
+    games = json.loads((studio / "classic-games.json").read_bytes())
+    go = next(g for g in games if g["game"] == "go9x9")
+    base = go["mastery"][-1]
+    assert base["tier"] == "XLarge" and base["games"] == 500
+    ref = json.loads((studio / "human-games.json").read_bytes())["normalization"][
+        "decision_tension"
+    ]
+    assert ref["decision_volume"] == base["Mean_Effective_Decision_Volume"]
+    assert ref["tension"] == base["Mean_Tension"]
+    assert ref["x_reference_game"] == ref["y_reference_game"] == "go9x9"
+    assert base["bushnell_index"] == go["metrics"]["bushnell_index"] == 1
+    assert go["mastery"][0]["bushnell_index"] > 1
+    assert sum(len(g["mastery"]) for g in games) == 60
+    for game in games:
+        final = game["metrics"]
+        assert final["reference"] == ref
+        assert final["bushnell_index"] == game["mastery"][-1]["bushnell_index"]
+        for point in game["mastery"] + [final]:
+            x = point["Mean_Effective_Decision_Volume"] / base["Mean_Effective_Decision_Volume"]
+            y = point["Mean_Tension"] / base["Mean_Tension"]
+            assert math.isclose(point["bushnell_index"], 2 / (1 / x + 1 / y), rel_tol=1e-14)
+        assert final["normalized_decision_volume"] == x
+        assert final["normalized_tension"] == y
 
 
 def test_web_assets_are_local_and_include_captions_and_font_licenses():

@@ -1067,7 +1067,10 @@ available alongside local and paired comparisons.
 
 The five bundled December 2026 curves include all six tier endpoints and
 six intermediate checkpoints per game. The 60 measurements cover 30,000 games
-at the recorded training game counts. The August normalization stays fixed.
+at the recorded training game counts. **Go 9×9 XL scores 1.000** on the
+default scale. Studio uses that checkpoint's decision volume and tension
+as the reference for every game and every tier. Earlier Go scores can
+exceed 1. The index describes self-play and does not measure playing strength.
 
 The revised Checkers run used automatic draws for threefold repetition and
 80 quiet king turns without progress. Of 500 final games, 164 ended in a win,
@@ -1079,13 +1082,13 @@ In Four in a Row, 482 of 500 final games followed one move sequence. Replaying
 all the opening draws confirmed that the selected moves received 379, 376 and
 382 of the 383 visits at the first three decisions along that line. Extending
 the opening to six moves left 451 repeats. Adaptive produced 128 repeats but
-changed the score by 18% and usually sampled as late as move 18. The bundled
+lowered the score by 20.5% and usually sampled as late as move 18. The bundled
 curves keep Standard so that comparisons use the same protocol at every tier.
 
 On the frozen Four in a Row XL model, all 96 three-move openings with positive
 visits were followed to the end using the same search. The dominant line had
 96.89% probability. Weighting all 96 by their probabilities gave a Bushnell
-index of 0.05359, close to the observed 0.05357. In 500 Adaptive games, the
+index of 0.08896, close to the observed 0.08900. In 500 Adaptive games, the
 first six moves were identical every time. The 58 complete lines came from
 later decisions. Adaptive therefore measures sensitivity to other continuations
 and can change the shape of the mastery curve.
@@ -1183,8 +1186,9 @@ Other local runs stay private unless you explicitly add a companion.
 
 **Historical games** uses August 2026 self-play for five established games,
 each with 500 evaluations. The Chess experiment did not converge, so it is
-excluded. The original scaling constants stay fixed to keep earlier indices
-comparable. The source table recorded volume to three decimal places and
+excluded. Studio scores the historical measurements on the selected run's
+scale. The August Go sample differs from the December Go 9×9 XL reference.
+The source table recorded volume to three decimal places and
 tension to four. Go tension uses its full saved precision. Source filenames
 and numbers are in `human-games.json` in the Studio package.
 
@@ -1469,7 +1473,7 @@ curl -fsS "$base" -H 'X-Selfplay: studio' -H 'Content-Type: application/json' \
 | `GET /{id}/turns` | Counts by exact length in `played` and `effective` arrays. Entry `n` counts games of length `n`, including zero effective turns. Returns 409 when complete counts are unavailable. |
 | `GET /{id}/lines` | All final games in order. Each move contains `[action_id, label, player]` with players numbered from 0 and up to 80 characters per label. Limits are 64 MiB of records, 64,000 positions across distinct move lists and 128,000 positions including repeats. |
 | `GET /{id}/openings` | Up to 128 sampled first searches during training for Four in a Row, Tic-tac-toe and custom games with one action per cell. Each includes the one-based replay `sample`, model tier, action ID, visit counts and layout. The global `game` is null when the actor cannot know it. Read `replay/{sample}` for the recorded moves. |
-| `GET /{id}/cutoffs` | Sensitivity of the result to the decisive cutoff, from 0.50 to 1.00 in steps of 0.01. Each row gives `cutoff`, `decisive`, `turns`, `volume`, `tension` and `index` from the saved games with fixed reference values. |
+| `GET /{id}/cutoffs` | Sensitivity of the result to the decisive cutoff, from 0.50 to 1.00 in steps of 0.01. Each row gives `cutoff`, `decisive`, `turns`, `volume`, `tension` and `index` using the displayed score's reference. Studio streams up to 96 MiB of records, with a 64 MiB limit per game. |
 | `GET /{id}/games/{number}` | One-based evaluation replay and search details |
 | `POST /{id}/games/{number}/compare/{other}` | [Replay a game under both rules](#replay-a-game-under-both-rules). Send `{}` for a one-based game. Returns paired positions in `pairs` starting with the opening, shared `actions`, a `fingerprint` of the shared line, original move count `recorded` and `mapping` (`cells` or `numbers`). `stop` is `null` after all actions, or `ended`, `player` or `illegal` at the first difference that blocks a move. |
 | `POST /{id}/train` | Train a checked build in `ready` state. Send `{}` to keep its budget or choose a new `profile`. Returns 202 under the same run ID. A changed implementation or a busy worker returns 409. |
@@ -1825,10 +1829,15 @@ search settings and rule interpretation. Inspect game length, truncation rate, d
 games and outcomes before comparing runs. Keep the profile, evaluation budget and
 normalization fixed. Stored `summary.json` includes the raw metrics, normalized
 coordinates, devices, seed, implementation hash, Python, NumPy, PyTorch and chosen reference. The default
-reference uses historical chess decision volume (493.3846879291488) and Go 9×9
-tension (2.632769264848485). The index is the harmonic mean of the two ratios, or
+reference uses December 2026 Go 9×9 XL decision volume (187.9669586320261)
+and tension (4.480952981300232). The index is the harmonic mean of the two ratios, or
 zero when either ratio is zero or negative. Choose a completed run as reference in the compute
 menu or pass `--reference summary.json` to normalize against another game.
+
+When opening a run that used the old August default, Studio recalculates the
+displayed index and mastery curve from the raw means on the Go 9×9 XL scale.
+The API and exported reports use the same scale. The original files keep
+their recorded values. Explicit custom run references still apply.
 
 Each job has a private directory under `ROOT/.studio/ID`. The original design,
 generated or embedded rules, JSON configuration, checkpoints, samples, raw

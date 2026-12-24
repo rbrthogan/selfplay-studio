@@ -370,7 +370,7 @@ function settings(source = options) {
   $("runSeed").value = source.seed ?? "";
   $("maxTier").value = source.max_tier ?? "";
   $("warmNext").checked = source.warm_next ?? system.warm_previews ?? false;
-  $("reference").replaceChildren(new Option("August 2026 reference", ""));
+  $("reference").replaceChildren(new Option((referenceLabel(system) || "Go 9×9 XL") + " · default", ""));
   for (const r of runs.filter(canReference)) {
     const when = new Date(r.created * 1000).toLocaleDateString(undefined, {
       month: "short",
