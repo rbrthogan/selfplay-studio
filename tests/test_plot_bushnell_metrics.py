@@ -290,6 +290,23 @@ def test_prepare_plot_points_uses_fixed_go_xl_and_assigns_groups() -> None:
     assert [point.game for point in sequences["human"]] == ["tictactoe", "go9x9"]
 
 
+def test_plot_and_studio_agree_on_all_classic_scores(tmp_path: Path) -> None:
+    from selfplay.studio.reporting import public_scale, reference_values
+
+    root = Path(__file__).resolve().parents[1]
+    module = load_module(root / "tools" / "plot_bushnell_metrics.py")
+    games = json.loads((root / "src/selfplay/studio/classic-games.json").read_bytes())
+    for game in games:
+        # Even a plot of one game, with no Go run present, keeps the full scale.
+        points = [module.point_from_summary(Path(game["game"]), row) for row in game["mastery"]]
+        normalization = module.prepare_plot_points(points)
+        for point, row in zip(points, game["mastery"], strict=True):
+            assert point.decision_tension_harmonic_mean == pytest.approx(row["bushnell_index"])
+        plot = tmp_path / "plot.json"
+        plot.write_text(json.dumps({"normalization": normalization}))
+        assert public_scale(reference_values(plot)) == {"reference_run": "go9x9-xl-202612"}
+
+
 def test_gyre_iteration_plot_omits_rob_and_variant4(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -517,8 +534,10 @@ def test_render_plots_write_clean_pngs_gyre_plot_and_summary_json(tmp_path: Path
     gyre_output = tmp_path / "gyre.png"
     summary = tmp_path / "plot.json"
 
-    module.render_plots(points, tension_output, stakes_output, summary, gyre_output)
+    human_output = tmp_path / "human.png"
+    module.render_plots(points, tension_output, stakes_output, summary, gyre_output, human_output)
 
+    assert human_output.stat().st_size > 0
     assert tension_output.exists()
     assert tension_output.stat().st_size > 0
     assert stakes_output.exists()
