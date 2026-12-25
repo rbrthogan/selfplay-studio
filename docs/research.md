@@ -1,51 +1,53 @@
-# Research commands
+# Research CLI & Standalone Arcade
 
-Studio and the research CLI share the same games, search and training code. To start
-from a Markdown design, use the [Studio guide](studio.md). For training from a TOML
-configuration, running checkpoint matches or playing a published model, use this page.
+Selfplay Studio and the research CLI share the same game engines, MCTS search,
+and PyTorch training stack.
 
-Run commands from the repository root. In an activated Python environment,
-install the project with its development and optional Lightning dependencies.
+- **Want to test a game described in Markdown?** Use the [Studio guide](studio.md).
+- **Want to train built-in games from TOML configs, run `train-auto`, inspect
+  runs in the classic dashboard, or play saved bots in the standalone arcade?**
+  Start here.
+
+## Setup
+
+From the repository root in an activated Python environment, install the
+package with its development and optional Lightning dependencies:
 
 ```sh
 python -m pip install -e ".[dev,lightning]"
 ```
 
-## Train a model
+## Train from a TOML config
 
-Choose a [configuration](../configs/) that suits your machine. Check the training device
-and iteration count in the file before starting. Some experiments run for hours.
+Pick a [config file](../configs/) that fits your hardware (check its device and
+iteration count first—full configs can run for hours):
 
 ```sh
 selfplay train --config configs/checkers_small.toml
 ```
 
-Other starting points include [Four in a Row](../configs/connect4_small.toml)
+Other quick starting points: [Four in a Row](../configs/connect4_small.toml)
 and [Continuum](../configs/continuum_small.toml).
 
-## Train a model that grows
+## Train a model that grows automatically
 
-The [staged curriculum](auto_training.md) probes the game and increases network
-capacity when progress stalls. The two commands below default to Apple MPS
-for both training and search. For NVIDIA or AMD with a compatible PyTorch build,
-append `--training-device cuda:0 --search-device cuda:0`. On CPU, append
-`--training-device cpu --search-device cpu`. Use the same options on resume.
+The [auto-curriculum](auto_training.md) probes the game and scales network
+capacity up whenever progress plateaus. Both commands below default to Apple
+MPS; append `--training-device cuda:0 --search-device cuda:0` for NVIDIA/AMD
+(with a matching PyTorch build) or `--training-device cpu --search-device cpu`
+for CPU, and pass the same flags when resuming.
 
 ```sh
+# Trainer only
 selfplay train-auto connect4 --max-tier XLarge
-```
 
-For monitoring alongside the trainer, use `maintain-auto`. It checks completed
-chunks on a separate thread in the same process. The trainer waits for the
-watcher before it exits.
-
-```sh
+# Trainer + background chunk evaluation monitor
 selfplay maintain-auto othello --max-tier XLarge
 ```
 
 ## Inspect and play
 
-Use the paths reported by your run in place of the sample checkpoint and replay below.
+Play against a checkpoint, inspect a game replay, or open the classic dashboard. Replace the paths below with the ones printed by your run:
 
 ```sh
 selfplay play --config configs/checkers_small.toml --checkpoint checkpoints/latest.pt --human black
@@ -53,21 +55,20 @@ selfplay replay runs/checkers-small/games/selfplay_iter_001_0000.json
 selfplay dashboard --root runs
 ```
 
-Open the [classic dashboard](http://127.0.0.1:8000/classic) for training telemetry,
-checkpoint comparisons and archived game records. Individual runs can also write
-TensorBoard summaries.
+Open [http://127.0.0.1:8000/classic](http://127.0.0.1:8000/classic) for
+training telemetry, checkpoint comparisons, and archived game replays. Runs can
+also log TensorBoard summaries.
 
-## Play against saved models
+## Play saved models in the standalone arcade
 
-The standalone arcade lists bots from completed runs in `runs/` and local checkpoints
-in `checkpoints/published/`. To add the best checkpoint from one run, replace `RUN_ID`
-with its directory name.
+The arcade serves bots from completed runs in `runs/` and checkpoints published
+under `checkpoints/published/`. First publish a run's best checkpoint:
 
 ```sh
 selfplay publish-best runs/RUN_ID
 ```
 
-Build the web app with Node.js and serve it alongside the Python API.
+Then build the frontend (requires Node.js) and start the local arcade server:
 
 ```sh
 cd apps/playground-web
@@ -77,13 +78,13 @@ cd ../..
 selfplay play-app --root runs --port 8011
 ```
 
-Open the [arcade](http://127.0.0.1:8011/). For hot reload, leave the Python server
-running and start `npm run dev` in `apps/playground-web` in another terminal. Use the
-[Vite development server](http://127.0.0.1:4173/).
+Open [http://127.0.0.1:8011/](http://127.0.0.1:8011/). For frontend hot reload,
+keep `selfplay play-app` running and run `npm run dev` in `apps/playground-web`
+(opens at [http://127.0.0.1:4173/](http://127.0.0.1:4173/)).
 
 ## Further reading
 
-- [Training architecture](design.md) and [the game interface](extending.md)
-- [How Bushnell metrics are calculated](bushnell_metrics_calculation.md)
-- [Historical results](research_log.md) and [the research roadmap](../selfplay-research-plan.md)
-- [AlphaZero and MuZero](muzero_considerations.md)
+- [Architecture](design.md) · [Adding a built-in Python game](extending.md)
+- [How Studio calculates the Bushnell index](bushnell_metrics_calculation.md)
+- [Game design archive](games/README.md) · [Research log](research_log.md) · [Research plan](../selfplay-research-plan.md)
+- [Why AlphaZero first (vs. MuZero)](muzero_considerations.md) · [GCP remote training](gcp_remote_training.md)

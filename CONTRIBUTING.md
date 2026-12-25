@@ -1,34 +1,43 @@
 # Contributing to Selfplay Studio
 
-## Development environment
+Thanks for helping improve Selfplay Studio! This guide covers local setup,
+running tests, where things live in the codebase, and building native wheels or
+release archives.
 
-Use [uv](https://docs.astral.sh/uv/getting-started/installation/) from the project root.
-The locked development environment includes pytest and Ruff.
+## Local development setup
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then sync
+the locked development environment (includes `pytest` and `ruff`) and launch
+Studio from the repository root:
 
 ```sh
 uv sync --locked --extra dev --python 3.12
 uv run --no-sync selfplay studio --open
 ```
 
-Run the tests in a second terminal. The suite uses temporary runs, local CPU workers
-and a simulated sign-in service. You can run it without an OpenAI account or a GPU.
+*(If your machine needs a specific CUDA/ROCm PyTorch build, follow the
+[manual GPU install](docs/studio.md#install-on-a-computer-with-a-gpu) and run
+`python -m pip install -e ".[dev]"` inside that environment instead.)*
+
+## Running the test suite
+
+Tests run locally on CPU with temporary run folders and a simulated sign-in
+service—no GPU or OpenAI account is needed:
 
 ```sh
+# Full Python test suite
 uv run --no-sync python -m pytest -q
-```
 
-A focused check for Markdown implementation, the web API, scoring and training is
-
-```sh
+# Focused Studio check (Markdown rules, HTTP API, scoring, training)
 uv run --no-sync python -m pytest -q tests/test_studio*.py tests/test_search_batch.py
 ```
 
-On systems that require a specific PyTorch build, follow the
-[GPU installation instructions](docs/studio.md#install-on-a-computer-with-a-gpu)
-and run `python -m pip install -e ".[dev]"` in that virtual environment.
+### End-to-end browser tests
 
-To exercise the real browser and local API, install the development environment
-above and use Node 22 or newer. From the project root, run
+Requires Node 22+ alongside the dev environment above. The browser suite starts
+an isolated local server, checks keyboard replays, resolves rules conflicts on a
+small viewport, trains Lanterns on CPU (120 games, 32 evaluations), and verifies
+the UI matches the saved API Bushnell index:
 
 ```sh
 node --test tests/studio-*.test.mjs
@@ -38,49 +47,48 @@ npx playwright install --only-shell chromium
 uv run --no-sync npm test
 ```
 
-The browser test launches an isolated server on a free loopback port and uses a
-temporary library. It checks a keyboard replay, resolves two rules conflicts on a
-small screen, closes a draft before inspection finishes and drops a complete
-Markdown file. A real CPU worker trains Lanterns. The displayed Bushnell index must
-match the saved API result after 120 self-play games and 32 evaluations.
+## Codebase map
 
-## Where to make changes
-
-| Change | Start here |
+| What you want to change | Start here |
 | --- | --- |
-| Markdown, account consent, jobs or the HTTP API | [Studio](src/selfplay/studio/) |
-| Board, replays or training charts | [Browser assets](src/selfplay/dashboard/static/) |
-| Python game adapter | [Game interface](docs/extending.md) and [existing games](src/selfplay/games/) |
-| Search, replay buffer or model scaling | [Search](src/selfplay/search/), [training](src/selfplay/training/) and [models](src/selfplay/models/) |
-| Metric definitions or normalization | [Bushnell calculations](docs/bushnell_metrics_calculation.md) and [reference values](src/selfplay/studio/human-games.json) |
+| Markdown parsing, review, account flow, jobs, HTTP API | [`src/selfplay/studio/`](src/selfplay/studio/) |
+| Browser tabletop, replays, and training charts | [`src/selfplay/dashboard/static/`](src/selfplay/dashboard/static/) |
+| Built-in Python game adapters | [Game interface](docs/extending.md) · [`src/selfplay/games/`](src/selfplay/games/) |
+| MCTS search, replay buffer, training loop, and models | [`search/`](src/selfplay/search/) · [`training/`](src/selfplay/training/) · [`models/`](src/selfplay/models/) |
+| Bushnell index math and normalization constants | [How scoring works](docs/bushnell_metrics_calculation.md) · [`human-games.json`](src/selfplay/studio/human-games.json) |
 
-For a new Markdown example, keep `examples/` and `src/selfplay/studio/examples/`
-in sync. Include a short sequence that exercises a win, draw or unusual rule.
-For a UI change, check the desktop and phone layouts, the keyboard controls and
-a replay from an empty library. The [research CLI](docs/research.md) also serves
-the classic dashboard and a separate arcade.
+**Conventions:**
+- **Example games:** Keep `examples/` and `src/selfplay/studio/examples/` byte-identical,
+  and include a short test line covering a win, draw, or tricky rule.
+- **UI changes:** Verify desktop and phone layouts, keyboard controls, and
+  replaying from an empty library. (The [research CLI](docs/research.md) also
+  serves the classic dashboard and standalone arcade.)
+- **Keep private data out of patches:** Never commit account files, private
+  game drafts, model checkpoints, cloud jobs, or raw training data. When filing
+  a bug, share a minimal public design with local paths and credentials redacted.
 
-## Previewing the project page
+## Previewing the project website (`docs/`)
 
-The project page lives in [docs](docs/) and uses the same fonts and logo
-as Studio. To check the film and captions, run the command below and open
-[the page](http://127.0.0.1:8080/).
+The GitHub Pages site lives in [`docs/`](docs/) and shares Studio's logo and
+fonts. Preview it locally at [http://127.0.0.1:8080/](http://127.0.0.1:8080/):
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
 ```
 
-The comparison table shows the last measured point in each model size.
-When updating [the measurements](src/selfplay/studio/classic-games.json),
-also update the table in [index.html](docs/index.html). Run
-`uv run --no-sync pytest -q tests/test_public_site.py` to check the scores
-and media. Keep private designs, run archives and development notes outside
-the published directory.
+When updating classic benchmarks in [`classic-games.json`](src/selfplay/studio/classic-games.json),
+also update the score table in [`docs/index.html`](docs/index.html) and run:
 
-## Rebuilding browser assets
+```sh
+uv run --no-sync pytest -q tests/test_public_site.py
+```
 
-The wheel contains the browser runtime. When changing the rendering dependencies
-or imports, use a current Node.js installation to rebuild the bundled files.
+## Rebuilding browser bundles
+
+Studio's Python wheel ships prebuilt browser assets. Whenever you change
+frontend dependencies or imports in `apps/studio-renderer/`, rebuild and commit
+both the lockfile and bundled assets (keeping [third-party notices](docs/third-party.md)
+in sync):
 
 ```sh
 cd apps/studio-renderer
@@ -88,94 +96,94 @@ npm ci
 npm run build
 ```
 
-Commit the lockfile and resulting browser files together. Keep the
-[third-party notices](docs/third-party.md) in sync.
-
 ## Performance checks
 
-Run a short fixed-work comparison before a longer strength experiment.
+Before running a long strength benchmark, run a fast fixed-work parity check:
 
 ```sh
 uv run --no-sync python tools/benchmark_studio.py --games 16 --steps 16 --repeat 3 --require-parity
 ```
 
-Report the hardware, Python and PyTorch versions, both training and search devices,
-game, seed, search budget, number of games and elapsed time. State whether timing
-includes interpreter startup or game generation. When changing search or training,
-also compare playing strength on the same budget. The
-[benchmark guide](docs/studio.md#reproducing-the-checks-from-a-checkout) explains
-the distinction. The historical comparison and replay microbenchmark require the
-original Git revision `e689014`. A source-only copy omits that history.
+When reporting timings, include hardware, Python/PyTorch versions, training and
+search devices, game, seed, simulation budget, game count, elapsed time, and
+whether startup/generation were timed. Changes to search or training should also
+check playing strength on the same budget (see the
+[benchmark guide](docs/studio.md#reproducing-the-checks-from-a-checkout);
+historical comparisons against `e689014` require the original Git history).
 
-## Optional native search
+## Optional native search extensions
 
-On CPython, source installs can compile a small [tree search extension](src/selfplay/search/_puct.c)
-with the system C compiler. It handles edge selection and value backup. Legal actions, network
-inference and random choices stay in the same code as the portable build. A second optional
-[Connect 4 scorer](src/selfplay/evaluation/_connect4.c) speeds up the reference opponent
-when benchmarking with `--fast-reference`. Both have a Python fallback. Check with
+Source installs on CPython can compile a small C extension for tree search
+([`_puct.c`](src/selfplay/search/_puct.c)) plus an optional fast Connect 4
+reference scorer ([`_connect4.c`](src/selfplay/evaluation/_connect4.c)). Apple
+silicon source builds can also compile the Metal policy extension
+([`_metal.m`](src/selfplay/search/_metal.m)). Both have pure-Python fallbacks;
+set `SELFPLAY_NO_NATIVE=1` to skip compiling. Verify with:
 
 ```sh
 uv run --no-sync python -c "from selfplay.search import _puct; print(_puct.__file__)"
 uv run --no-sync python -m pytest -q tests/test_puct.py tests/test_search_batch.py tests/test_reference_cpu.py
 ```
 
-Set `SELFPLAY_NO_NATIVE=1` before building to skip compilation. Apple silicon
-source installs can also compile the [Metal policy](src/selfplay/search/_metal.m).
-After a change to any extension, rebuild from a clean tree before checking parity.
+Rebuild from a clean tree before running parity checks after modifying any
+extension.
 
 ### Use a native wheel without a compiler
 
-In GitHub Actions, manually run **Test and package** on a trusted revision. Download
-and extract the matching artifact from that run. It contains a platform-specific
-Studio ZIP and the wheel it uses. Extract that ZIP too. On Windows, double-click
-**Start Studio.cmd**. On Linux, run `sh "Start Studio.command"` from the extracted
-folder. Open **Start here.html** to check your GPU. Look for **Native tree
-search available** in **Test devices**.
+<details>
+<summary><strong>Download a prebuilt Windows or Linux native wheel from GitHub Actions</strong></summary>
 
-The workflow checks each native launcher with `--help`. On Windows and Linux
-it also checks that `--check-gpu` rejects a CPU-only PyTorch build.
-The Linux ARM64 job needs an `ubuntu-24.04-arm` runner. Each platform gets
-two editions. Choose the ZIP marked `with-uv` for a machine without uv.
-Test GPU compatibility on your own hardware.
-For a custom installation, open a terminal in the folder with the wheel and
-set `wheel` to the actual filename. These examples use version 0.2.0.
+Trigger **Test and package** manually in GitHub Actions on a trusted commit and
+download the matching platform artifact (contains both the wheel and ready-to-use
+ZIPs, including `with-uv` editions for machines without `uv`; Linux ARM64 uses
+`ubuntu-24.04-arm`, and Linux wheels target Ubuntu 24.04 / glibc).
 
-| Platform | Artifact | Set the wheel path |
+Extract the ZIP and run **Start Studio.cmd** (Windows) or
+`sh "Start Studio.command"` (Linux), or open **Start here.html** and look for
+**Native tree search available** under **Test devices**.
+
+For a custom install from a wheel (example for version `0.2.0`), set `wheel` to
+the downloaded filename:
+
+| Platform | GitHub artifact | Wheel path |
 | --- | --- | --- |
-| Windows x64, PowerShell | `selfplay-cp312-win_amd64` | `$wheel = "./selfplay-0.2.0-cp312-cp312-win_amd64.whl"` |
-| Linux x86-64, Bash | `selfplay-cp312-linux_x86_64` | `wheel=./selfplay-0.2.0-cp312-cp312-linux_x86_64.whl` |
-| Linux ARM64, Bash | `selfplay-cp312-linux_aarch64` | `wheel=./selfplay-0.2.0-cp312-cp312-linux_aarch64.whl` |
+| Windows x64 (PowerShell) | `selfplay-cp312-win_amd64` | `$wheel = "./selfplay-0.2.0-cp312-cp312-win_amd64.whl"` |
+| Linux x86-64 (Bash) | `selfplay-cp312-linux_x86_64` | `wheel=./selfplay-0.2.0-cp312-cp312-linux_x86_64.whl` |
+| Linux ARM64 (Bash) | `selfplay-cp312-linux_aarch64` | `wheel=./selfplay-0.2.0-cp312-cp312-linux_aarch64.whl` |
 
-The Linux wheels target systems compatible with Ubuntu 24.04 and glibc. Use the
-portable ZIP if your platform is incompatible. The job tests CPU search and scoring.
-PyTorch supplies GPU training and inference separately. Run the GPU check below
-before starting Studio. If needed, replace `auto` in both commands with a
-[compatible backend](docs/studio.md#choose-the-pytorch-build) such as `cu128`
-for NVIDIA or `rocm7.1` for AMD on Linux.
+Test GPU acceleration before launching (replace `auto` with a
+[compatible backend](docs/studio.md#choose-the-pytorch-build) like `cu128` or
+`rocm7.1` if needed; pass `--root /abs/path/to/runs` to reopen an existing
+library):
 
 ```sh
 uv tool run --no-config --python 3.12 --torch-backend auto --with "torch==2.10.0,numpy==2.4.3,quickjs-ng==0.18.0.2" --from "$wheel" selfplay devices --device gpu
 uv tool run --no-config --python 3.12 --torch-backend auto --with "torch==2.10.0,numpy==2.4.3,quickjs-ng==0.18.0.2" --from "$wheel" selfplay studio --open
 ```
 
-Select **Require a GPU** in Run settings. To reopen an existing library, append
-`--root` and the absolute path to your runs folder to the Studio command.
+</details>
 
 ## Building a local release
 
-From the repository root, run
+<details>
+<summary><strong>Build portable ZIPs, dual Apple Silicon bundles, and clean source exports</strong></summary>
+
+### Portable launcher ZIP
+
+From the repository root (outputs to `dist/`):
 
 ```sh
 SELFPLAY_NO_NATIVE=1 uv build --wheel
 uv run --no-sync python tools/bundle_studio_release.py dist/selfplay-0.2.0-py3-none-any.whl
 ```
 
-The wheel and launcher ZIP are written to `dist/`. Test the launcher in a fresh
-directory and try [Lanterns](examples/lanterns-offline.md) without a connection.
+Test the extracted launcher in a fresh folder with
+[examples/lanterns-offline.md](examples/lanterns-offline.md) offline.
 
-To include both builds, use a clean Apple silicon checkout with the macOS SDK.
-Build the portable wheel as above. Then, from the same source, run
+### Dual Apple Silicon + portable ZIP
+
+On an Apple silicon Mac with the macOS SDK, build the portable wheel above, then
+compile and bundle the arm64 wheel from the same source tree:
 
 ```sh
 MACOSX_DEPLOYMENT_TARGET=13.0 CFLAGS="-g0 -mmacosx-version-min=13.0" uv build --wheel --python 3.12
@@ -183,32 +191,21 @@ python3 tools/bundle_studio_release.py dist/selfplay-0.2.0-py3-none-any.whl \
   --apple-wheel dist/selfplay-0.2.0-cp312-cp312-macosx_13_0_arm64.whl
 ```
 
-This replaces the launcher ZIP. On arm64 Macs running macOS 13 or later the
-launcher uses the native wheel. Set `SELFPLAY_NO_NATIVE=1` to select the portable
-wheel. Both support PyTorch GPU training. The included checksums detect accidental
-file damage. Verify the origin of the ZIP before running it.
+On macOS 13+ arm64, the launcher auto-selects the native wheel (set
+`SELFPLAY_NO_NATIVE=1` to force portable). Add
+`--uv-wheel /path/to/uv-0.13.15-py3-none-macosx_11_0_arm64.whl` (or a matching
+pinned Windows/Linux uv wheel) to also produce a `with-uv` ZIP—see the
+[packaging details](docs/studio.md#install-on-a-computer-with-a-gpu).
 
-For a first launch without a separate uv installation, add
-`--uv-wheel /path/to/uv-0.13.15-py3-none-macosx_11_0_arm64.whl` to the
-macOS command above. The packager reads the pinned official wheel offline,
-checks its hash and adds only uv, license files and a component inventory.
-It creates a separate `with-uv` ZIP. You can also pair the portable wheel
-with one of the pinned Windows or Linux uv wheels. The platform-specific
-launcher still needs internet access to install the Python environment.
-See the [packaging guide](docs/studio.md#install-on-a-computer-with-a-gpu).
+### Clean source tree export
 
-To prepare a clean source tree for review, run
+To generate a clean, history-free source directory and ZIP in `dist/github/`
+from the current working tree (checks for accidental local paths or secrets;
+never commits or pushes):
 
 ```sh
-python tools/export_github.py
+python tools/export_github.py --list   # preview included paths
+python tools/export_github.py          # write folder + ZIP
 ```
 
-The exporter writes a folder and a matching ZIP in `dist/github/`. Their names
-include a digest of the contents. It reads the current working tree, including
-uncommitted code changes. It never pushes, stages, copies Git history or changes
-your branch. Review `python tools/export_github.py --list` and the exported files
-before sharing. The checks catch common mistakes but cannot identify every secret.
-
-Keep account files, designs you cannot share, model checkpoints, local cloud jobs
-and training data out of patches. When reporting a problem, include a minimal
-public design and redact local paths, account identifiers and credentials.
+</details>

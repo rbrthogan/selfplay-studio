@@ -1,14 +1,31 @@
 # Measuring Studio
 
-This record preserves the Bushnell indices from the original playtests.
-[Studio's current scale](bushnell_metrics_calculation.md) sets Go 9×9 XL to 1.000.
+This document collects our empirical measurements of Selfplay Studio—from the
+Orrery rule-change playtests to GPU speedups and two-hour playing-strength
+checks.
 
-There are two separate questions. How quickly can Studio do the same work? How
-strong a player does it train in two hours? A faster short preview does not
-establish playing strength. Neither the speed nor the strength of the player is
-the Bushnell index.
+> **Scale note:** Individual playtest logs below preserve the Bushnell scores
+> recorded when those runs were executed. [Studio's current scale](bushnell_metrics_calculation.md)
+> fixes Go 9×9 XL at `1.000`.
 
-[Larger games](#full-settings-and-larger-games) · [Preview timings](#fixed-work) · [Where time goes](#where-the-learner-spends-time) · [Python versions](#python-versions) · [Playing strength](#playing-strength) · [Orrery playtests](#what-changed-when-we-changed-one-rule) · [Reproduce](#reproduce)
+We keep three questions strictly separate:
+1. **Throughput:** How fast does Studio complete the exact same search and training work?
+2. **Playing strength:** How strong a player does it train in a fixed two-hour wall-clock budget?
+3. **Game dynamics (Bushnell index):** How broad and tense is the resulting self-play?
+
+A faster short preview does not prove stronger two-hour play, and neither speed
+nor playing strength is the same as the Bushnell index.
+
+### Jump to a section
+
+| Topic | Section |
+| --- | --- |
+| **Orrery vs. Orrery II** — full playtests, crossover checks & caveats | [What changed when we changed one rule?](#what-changed-when-we-changed-one-rule) |
+| **Apple Silicon speedup breakdown** — Othello, Go 9×9, Chess, Orrery & Winograd verification | [Full settings and larger games](#full-settings-and-larger-games) |
+| **Short preview timings & learner bottlenecks** — Apple GPU, CPU, custom JS overhead | [Fixed work](#fixed-work) · [Where the learner spends time](#where-the-learner-spends-time) |
+| **Two-hour playing strength** — Four in a Row vs. depth-5 reference opponent | [Playing strength](#playing-strength) |
+| **Python version comparison & reproducing benchmarks** | [Python versions](#python-versions) · [Reproduce](#reproduce) |
+| **Optional Apple GPU environment flags** (advanced tuning) | [Apple GPU options](#apple-gpu-options) |
 
 ## Apple GPU options
 

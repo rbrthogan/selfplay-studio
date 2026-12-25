@@ -92,10 +92,12 @@ INCLUDE = (
     "docs/research.md",
     "docs/research_log.md",
     # Local handoffs contain private paths, run IDs and recovery notes.
+    "docs/README.md",
     "docs/studio.md",
     "docs/studio-cuda-rocm.md",
     "docs/studio-performance.md",
     "docs/third-party.md",
+    "examples/README.md",
     "examples/studio-file.py",
     *(f"examples/{name}.md" for name in EXAMPLES),
     "src/selfplay/**/*.py",
