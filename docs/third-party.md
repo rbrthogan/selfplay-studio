@@ -3,6 +3,9 @@
 Studio serves its assets from [the installed package](../src/selfplay/dashboard/static/).
 The browser does not need a CDN to load a replay.
 
+The website and README use the cover image from Robert Hogan’s
+[Creative invention with AI](https://selfsupervised.substack.com/p/creative-invention-with-ai) for the article preview.
+
 | Asset | Purpose | Source and terms |
 | --- | --- | --- |
 | Three.js | WebGL primitives for the tabletop | [Three.js](https://github.com/mrdoob/three.js) · [MIT notice](../src/selfplay/dashboard/static/Three-LICENSE.txt) |

@@ -4,14 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>Selfplay Studio · Playtest a board game from a Markdown file</title>
-  <meta name="description" content="Watch a model learn both sides of a game on your computer. Change a rule, replay the moves and compare your game with five classic board games.">
+  <title>Selfplay Studio · Playtest a board game</title>
+  <meta name="description" content="Write the rules in Markdown. Watch Studio learn both sides on your computer, change a rule and replay the same moves.">
   <meta name="theme-color" content="#f8f6ee">
   <meta name="referrer" content="no-referrer">
-  <meta property="og:title" content="Selfplay Studio · Change one rule">
-  <meta property="og:description" content="Playtest your rules locally. Watch the 76-second film and explore five classic games.">
+  <link rel="canonical" href="https://rbrthogan.github.io/selfplay-studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rbrthogan.github.io/selfplay-studio/">
+  <meta property="og:title" content="Selfplay Studio · Can a game playtest itself?">
+  <meta property="og:description" content="Watch the 76-second film, compare five classic games and read how self-play helps test new rules.">
   <meta property="og:image" content="https://rbrthogan.github.io/selfplay-studio/poster.jpg">
   <meta property="og:image:alt" content="A winning diagonal in Four in a Row beside a rotating Orrery board.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="studio.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="site.css">
@@ -23,7 +27,7 @@
     <a class="logo" href="./" aria-label="Selfplay Studio home"><img src="studio.svg" alt="" width="34" height="31"><strong>Selfplay</strong> Studio</a>
     <nav aria-label="Main">
       <a class="jump" href="#classics">Classic games</a>
-      <a class="github" href="https://github.com/rbrthogan/selfplay-studio">GitHub</a>
+      <a href="#method">Method</a>
       <a class="run" href="https://github.com/rbrthogan/selfplay-studio#run-it-locally">Run locally <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -31,7 +35,7 @@
     <section class="feature" id="film" aria-labelledby="question">
       <div class="intro">
         <h1 id="question">Can a game playtest itself<span>?</span></h1>
-        <p>Give Studio a Markdown file. Watch one model learn both sides on your computer, then change a rule and replay the same moves.</p>
+        <p>Describe a two-player board game in Markdown. Studio learns both sides on your computer. Change a rule and replay the same moves.</p>
       </div>
       <figure>
         <div class="screen">
@@ -55,7 +59,7 @@
       <ol class="chapters" aria-label="Play from a chapter">
         <li><a href="selfplay-studio.mp4#t=0"><time datetime="PT0S">0:00</time>Watch the model learn</a></li>
         <li><a href="selfplay-studio.mp4#t=20"><time datetime="PT20S">0:20</time>Inspect a move</a></li>
-        <li><a href="selfplay-studio.mp4#t=28"><time datetime="PT28S">0:28</time>Build a game from prose</a></li>
+        <li><a href="selfplay-studio.mp4#t=28"><time datetime="PT28S">0:28</time>Turn written rules into a game</a></li>
         <li><a href="selfplay-studio.mp4#t=52"><time datetime="PT52S">0:52</time>Spot a first-player advantage</a></li>
         <li><a href="selfplay-studio.mp4#t=58"><time datetime="PT58S">0:58</time>Change the winning rule</a></li>
       </ol>
@@ -63,9 +67,8 @@
     <section id="classics" aria-labelledby="measure">
       <div class="context">
         <h2 id="measure">Compare with the classics<span>.</span></h2>
-        <p>How many moves are worth considering? How much does the choice matter? The Bushnell index combines these two measures of a game in self-play.</p>
-        <p><strong>Go 9×9 XL sets the reference at 1.000.</strong> The tick on each bar stays fixed as you switch model sizes. Earlier Go models can score above 1.</p>
-        <a href="https://github.com/rbrthogan/selfplay-studio/blob/main/docs/studio.md#compare-games">How we tested the games <span aria-hidden="true">↗</span></a>
+        <p>The Bushnell index measures how many moves are worth considering and how much the choice matters.</p>
+        <p>The tick marks <strong>Go 9×9 XL at 1.000</strong> for every model size. Scores can go higher.</p>
       </div>
       <div class="comparison">
         <fieldset hidden>
@@ -84,36 +87,44 @@
             <tr data-scores="1.31329,1.08863,1.14786,1.09965,1.05098,1.00000">
               <th scope="row">Go 9×9</th>
               <td aria-hidden="true"><div><i style="--score:1.00000"></i></div></td>
-              <td>1.00000</td>
+              <td title="1.00000">1.000</td>
             </tr>
             <tr data-scores="0.34549,0.57072,0.48863,0.53614,0.33176,0.61096">
               <th scope="row">Checkers</th>
               <td aria-hidden="true"><div><i style="--score:0.61096"></i></div></td>
-              <td>0.61096</td>
+              <td title="0.61096">0.611</td>
             </tr>
             <tr data-scores="0.45463,0.45301,0.43831,0.41438,0.43010,0.45626">
               <th scope="row">Othello</th>
               <td aria-hidden="true"><div><i style="--score:0.45626"></i></div></td>
-              <td>0.45626</td>
+              <td title="0.45626">0.456</td>
             </tr>
             <tr data-scores="0.19696,0.21223,0.17758,0.15021,0.15227,0.08900">
               <th scope="row">Four in a Row</th>
               <td aria-hidden="true"><div><i style="--score:0.08900"></i></div></td>
-              <td>0.08900</td>
+              <td title="0.08900">0.089</td>
             </tr>
             <tr data-scores="0.02295,0.02160,0.02357,0.01449,0.01412,0.01293">
               <th scope="row">Tic-tac-toe</th>
               <td aria-hidden="true"><div><i style="--score:0.01293"></i></div></td>
-              <td>0.01293</td>
+              <td title="0.01293">0.013</td>
             </tr>
           </tbody>
         </table>
-        <p class="note">Each December 2026 score covers 500 games at 384 simulations per move. The film shows earlier playtests on the original scale.</p>
+        <p class="note">500 games per score, 384 simulations per move. The film uses an earlier scale. <a href="https://github.com/rbrthogan/selfplay-studio/blob/main/docs/studio.md#compare-games">How we tested <span aria-hidden="true">↗</span></a></p>
       </div>
+      <a class="method" id="method" href="https://substack.com/@roberthogan2/note/p-198251727?r=w7vj">
+        <img src="images/creative-invention.jpg" width="1200" height="675" alt="" loading="lazy">
+        <span>
+          <span class="read">Read the method <span aria-hidden="true">↗</span></span>
+          <strong>Creative invention with AI</strong>
+          <span>Robert Hogan on Substack</span>
+        </span>
+      </a>
     </section>
   </main>
   <footer>
-    <a href="https://github.com/rbrthogan/selfplay-studio">Selfplay Studio on GitHub <span aria-hidden="true">↗</span></a>
+    <a href="https://github.com/rbrthogan/selfplay-studio">GitHub <span aria-hidden="true">↗</span></a>
     <a href="https://github.com/rbrthogan/selfplay-studio/tree/main/examples">Example games</a>
     <a href="https://github.com/rbrthogan/selfplay-studio/blob/main/docs/studio.md">Studio guide</a>
   </footer>

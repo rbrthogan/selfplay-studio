@@ -145,9 +145,10 @@
             <tr data-os="win_amd64"><th scope="row">Windows x64</th><td><code>Start Studio.cmd</code></td></tr>
             <tr data-os="linux_x86_64"><th scope="row">Linux terminal</th><td><code>sh "Start Studio.command"</code></td></tr>
           </table>
-          <p>Keep the terminal open. Studio opens in your browser.</p>
+          <p>Keep the terminal open. Studio opens in your browser with a recorded game to explore.</p>
           <details>
             <summary>GPU setup and troubleshooting</summary>
+            <p>To require a GPU, click the device name in Studio. Choose <strong>Require a GPU</strong> and <strong>Same as training</strong>. Once <strong>Test devices</strong> passes, select <strong>Apply settings</strong>.</p>
             <p>To test first, open a terminal in the extracted folder. This command installs dependencies, checks GPU training and search, then exits.</p>
             <p data-check="macos_arm64 linux_x86_64 linux_aarch64">
               <strong>Mac or Linux</strong><br>
@@ -180,13 +181,9 @@
           </details>
         </div></li>
         <li><div>
-          <h2>Check your GPU</h2>
-          <p>Click the device name in Studio. Choose <strong>Require a GPU</strong> and <strong>Same as training</strong>. Once <strong>Test devices</strong> passes, select <strong>Apply settings</strong>. If the GPU is unavailable, see the setup tips above.</p>
-        </div></li>
-        <li><div>
           <h2>Drop in a game</h2>
-          <p>Choose an example below the dial. Drag <code aria-live="polite"><span class="first">orrery-offline.md</span><span class="second">orrery-ii-offline.md</span></code> from <strong>examples</strong> onto the table in Studio. With <strong>Preview</strong> selected, play starts automatically.</p>
-          <p>Or select <strong>New design → Browse all → Orrery<span class="second"> II</span> → Start preview</strong>. Open <strong>Results</strong> to replay a game.</p>
+          <p>Choose a version below the dial. With <strong>Preview</strong> selected in Studio, drag <code aria-live="polite"><span class="first">orrery-offline.md</span><span class="second">orrery-ii-offline.md</span></code> from <strong>examples</strong> onto the table.</p>
+          <p>Or choose <strong>New design → Browse all → Orrery<span class="second"> II</span> → Start preview</strong>. Open <strong>Results</strong> to replay a game.</p>
         </div></li>
       </ol>
     </section>

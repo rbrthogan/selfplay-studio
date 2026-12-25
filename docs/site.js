@@ -67,7 +67,8 @@ function showTier() {
   for (const row of rows) {
     const score = row.dataset.scores.split(",")[tier.value];
     row.querySelector("i").style.setProperty("--score", score);
-    row.lastElementChild.textContent = score;
+    row.lastElementChild.title = score;
+    row.lastElementChild.textContent = Number(score).toFixed(3);
   }
   document.querySelector("caption").textContent =
     tier.nextElementSibling.textContent + " model scores relative to Go 9×9 XL";

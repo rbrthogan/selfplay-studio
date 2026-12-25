@@ -267,36 +267,33 @@ INTRO = f"""# Selfplay Studio
    and restart your terminal. Studio asks uv to detect your GPU. To choose a CUDA or
    ROCm build before the first download, see [GPU setup](Studio.md#choose-the-pytorch-build).
 2. {PLATFORMS}
-3. The first launch needs the internet to install Python 3.12 and dependencies, including
-   PyTorch, into an isolated environment. The launcher pins the same PyTorch, NumPy and
-   QuickJS versions as the Python 3.12 checkout. This may take several minutes. Leave the
-   terminal open. Your browser should open [Studio](http://127.0.0.1:8873/).
-4. Open Run settings from the device name. Choose **Require a GPU** and
-   **Same as training**, then **Test devices** and **Apply settings**.
-   The browser remembers these device choices. To check a GPU from a terminal, add
-   `--check-gpu` to the [launcher command](Studio.md#choose-the-pytorch-build).
-5. Drop **examples/lanterns-offline.md** on the table. Watch the preview and open
-   **Results**. Each point is a game you can replay. Use **Visits** to inspect the search.
-6. Choose **Train longer** on a completed preview to select a duration. When you
-   confirm, Studio trains a fresh model and keeps the preview for comparison.
+3. The first launch downloads Python and PyTorch. Allow several minutes and a few
+   gigabytes of disk space. Keep the terminal open. [Studio](http://127.0.0.1:8873/)
+   opens in your browser with a recorded game.
+4. With **Preview** selected, drag **examples/orrery-offline.md** into Studio.
+   No account is needed. In **Results**, select a point to replay a game.
+   Turn on **Visits** to see which moves the model considered.
 
-Runs live in the **Selfplay Studio/runs** folder in your home directory. Stop training
-in Studio before closing the terminal. Press Ctrl+C in the terminal to stop the server.
-To reconnect, start Studio again. Your working directory and account stay on this computer.
+To require a GPU, click the device name and choose **Require a GPU** and
+**Same as training**, then **Test devices** and **Apply settings**.
+You can also [check your GPU](Studio.md#choose-the-pytorch-build) before launch.
 
-Drop a written design and review any rule questions. Apply your answers to the draft.
-Choose **Connect to ChatGPT** and sign in with an eligible plan. Studio includes the
-engine builder. You do not need Codex or a separate coding app. **Build and playtest**
-approves up to five requests by default, including the design, code, test positions and
-local results sent to OpenAI. Plan limits or credits apply. Studio checks the rules
-and waits for you to try the game and choose how long to train on this computer.
+Studio saves runs in **Selfplay Studio/runs** in your home directory.
+Stop training in Studio before pressing Ctrl+C in the terminal.
+Start Studio again to return to your runs.
 
-To use your own agent, choose **New design → Copy prompt**. Paste it into your coding
-agent, then bring the reply back with **Paste code → Add to draft**. You can start
-with a blank draft or include written rules.
-Built-in games and embedded rules run locally without sign-in.
-Only open designs you trust. Read [Studio.md](Studio.md) for the API, GPU setup, account
-details, game limits, training schedules and accuracy checks.
+## Try your own game
+
+Only open designs you trust. Drop a Markdown file into Studio, check the rules
+and try both sides before training. Built-in games and embedded rules run locally.
+
+- **ChatGPT** requires an eligible plan. **Build and playtest** approves up to
+  five requests by default. Studio sends your design, code, test positions and
+  local results to OpenAI. Plan limits or credits apply.
+- **Your own coding agent** can use **New design → Copy prompt**.
+  Return its answer with **Paste code → Add to draft**.
+
+The [Studio guide](Studio.md) covers training plans, comparisons, account use and the API.
 
 ## Send a file from the terminal
 

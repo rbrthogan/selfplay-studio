@@ -14,12 +14,21 @@ class LandingPage(HTMLParser):
     def __init__(self):
         super().__init__()
         self.assets = set()
+        self.link = None
+        self.previews = {}
+        self.details = {}
         self.rows = {}
         self.row = None
         self.cell = None
 
     def handle_starttag(self, tag, attrs):
         values = dict(attrs)
+        if tag in {"img", "script", "iframe"}:
+            assert not urlparse(values.get("src", "")).netloc
+        if tag == "a":
+            self.link = values.get("href")
+        if tag == "img" and self.link:
+            self.previews[values["src"]] = self.link
         for key in ("src", "poster", "href"):
             if key in values:
                 url = urlparse(values[key])
@@ -29,15 +38,19 @@ class LandingPage(HTMLParser):
             self.row = values["data-scores"].split(",")
         if tag in {"td", "th"}:
             self.cell = tag
+            self.precise = values.get("title")
 
     def handle_data(self, data):
         if self.row and self.cell and data.strip():
             if self.cell == "th":
                 self.rows[data.strip()] = self.row
             else:
-                assert data.strip() == self.row[-1]
+                assert self.precise == self.row[-1]
+                self.details[self.precise] = data.strip()
 
     def handle_endtag(self, tag):
+        if tag == "a":
+            self.link = None
         if tag == "tr":
             self.row = None
         if tag == self.cell:
@@ -58,7 +71,25 @@ def test_page_displays_the_last_measured_point_in_each_tier():
         final = {point["tier"]: point for point in game["mastery"]}
         assert all(final[t]["games"] == 500 for t in tiers)
         expected[game["title"]] = [f"{final[t]['bushnell_index']:.5f}" for t in tiers]
-    assert landing_page().rows == expected
+    page = landing_page()
+    assert page.rows == expected
+    assert page.details == {
+        f"{g['metrics']['bushnell_index']:.5f}": f"{g['metrics']['bushnell_index']:.3f}"
+        for g in games
+    }
+
+
+def test_method_preview_links_the_cover_and_article_without_remote_scripts():
+    url = "https://substack.com/@roberthogan2/note/p-198251727?r=w7vj"
+    cover = "images/creative-invention.jpg"
+    assert landing_page().previews[cover] == url
+    assert (DOCS / cover).read_bytes().startswith(b"\xff\xd8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    page = LandingPage()
+    page.feed(readme)
+    assert page.previews["docs/" + cover] == url
+    assert f"[**Creative invention with AI**]({url})" in readme
+    assert "Creative invention with AI" in (DOCS / "index.html").read_text(encoding="utf-8")
 
 
 def test_all_published_scores_use_both_raw_axes_of_the_same_go_xl_checkpoint():

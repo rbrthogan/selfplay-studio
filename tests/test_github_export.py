@@ -56,6 +56,7 @@ def test_source_archive_is_reproducible_and_matches_review_folder(tmp_path):
     assert "src/selfplay/dashboard/static/studio-rings.js" in files
     assert "docs/images/studio-growth.png" in files
     assert "docs/images/studio-change.png" in files
+    assert "docs/images/creative-invention.jpg" in files
     assert "src/selfplay/studio/selection.py" in files
     assert "tools/benchmark_learner.py" in files
     assert "tools/verify_policy.py" in files
@@ -237,7 +238,8 @@ def test_release_requires_current_runtime(bundle, tmp_path, path, data, error):
 
 def check_gpu_guide(page, target=None):
     """A local browser can display raw Markdown without resolving heading anchors."""
-    assert "<summary>GPU setup" in page and "Studio.md#choose-the-pytorch-build" not in page
+    assert re.search(r"<details>\s*<summary>GPU setup", page)
+    assert "Studio.md#choose-the-pytorch-build" not in page
     assert ('sh "Start Studio.command" --check-gpu' in page) == (target != "win_amd64")
     assert (r'&amp; ".\Start Studio.cmd" --check-gpu' in page) == (target in (None, "win_amd64"))
     assert ("$env:UV_TORCH_BACKEND" in page) == (target in (None, "win_amd64"))
@@ -255,6 +257,8 @@ def test_portable_launchers_and_guides_match_source(bundle, tmp_path):
         fixture_wheel(archive)
     with ZipFile(bundle.package(wheel, tmp_path)) as archive:
         page = archive.read("Selfplay Studio/Start here.html").decode()
+        intro = archive.read("Selfplay Studio/Start here.md").decode()
+        assert "examples/orrery-offline.md" in intro
         assert "default-src 'none'" in page and "<script" not in page
         assert "font/woff2;base64" in page and "SIL OPEN FONT LICENSE" in page
         assert page.count("<tr data-os=") == 3

@@ -83,6 +83,7 @@ INCLUDE = (
     "docs/extending.md",
     "docs/games/*.md",
     "docs/gcp_remote_training.md",
+    "docs/images/creative-invention.jpg",
     "docs/images/studio-search.png",
     "docs/images/studio-change.png",
     "docs/images/studio-growth.png",

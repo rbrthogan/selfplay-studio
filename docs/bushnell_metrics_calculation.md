@@ -1,4 +1,8 @@
-# Bushnell Metric Calculation
+# How Studio calculates the Bushnell index
+
+Robert Hogan’s [Creative invention with AI](https://substack.com/@roberthogan2/note/p-198251727?r=w7vj)
+explains why he developed the index and how he used it to test new games.
+This guide covers the calculation in the current version of Studio.
 
 ## Reading a Studio result
 

@@ -1,11 +1,11 @@
 # Selfplay Studio
 
-Studio takes a two-player board game from a Markdown file through local self-play and
-Bushnell evaluation. It is a single-user program. The browser controls a worker on the
-same computer. You can close the tab while it runs, reopen Studio, or read the same run
-through the local API. Training, search, validation and evaluation do not need a cloud GPU.
+Studio learns both sides of a two-player board game on your computer.
+Start with a [recorded game](#from-file-to-replay) or [bring your own rules](#design-formats-and-account-use).
+You can close the browser tab while training continues. Keep the terminal open
+and return to [Studio](http://127.0.0.1:8873/) to check progress.
 
-[GPU setup](#install-on-a-computer-with-a-gpu) · [First playtest](#from-file-to-replay) · [Build a game](#design-formats-and-account-use) · [Check the rules](#review-a-design) · [Compare a change](#change-a-rule-and-test-it) · [Local API](#http-api) · [Training plans](#what-the-plans-measure)
+[Setup](#install-on-a-computer-with-a-gpu) · [Check the rules](#review-a-design) · [Training plans](#what-the-plans-measure) · [Compare games](#compare-games) · [Local API](#http-api)
 
 ## Install on a computer with a GPU
 
@@ -1051,6 +1051,10 @@ the adaptive check. The directory contains `status.json` and `curriculum/`.
 These steps preserve the original summary, weights and replays.
 
 ## Compare games
+
+For the original experiment, read Robert Hogan’s
+[Creative invention with AI](https://substack.com/@roberthogan2/note/p-198251727?r=w7vj).
+For the formula and a worked example, see [how scoring works](bushnell_metrics_calculation.md).
 
 **Results → Classic games** compares the current result with Tic-tac-toe,
 Four in a Row, Checkers, Othello and Go 9×9. Choose **Bushnell index** to
